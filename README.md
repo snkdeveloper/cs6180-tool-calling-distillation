@@ -1,7 +1,7 @@
 # How much training data does a small model need to replace a large one at tool calling?
 
 CS6180 Generative AI (Fall 2026) final project, Team 19 — Sachet Kanchugar.
-Report: [`M3/final_report.pdf`](M3/final_report.pdf).
+Report: [`M3/M3_SachetKanchugar.pdf`](M3/M3_SachetKanchugar.pdf).
 
 **Question.** How many teacher-written examples does a 1.5B-parameter student (Qwen2.5-1.5B-Instruct, LoRA) need
 before it makes function calls as accurately as its teacher (`gpt-4o-mini-2024-07-18`), and does that number depend on
@@ -46,7 +46,7 @@ pip install -r requirements.txt
 # Re-create the report's analysis (CIs, ceiling check, tables, fig_ci, fig_overlap) and PDF
 # from the committed results (no GPU, no API key):
 python code/analysis_final.py
-cd M3 && latexmk -pdf final_report.tex
+cd M3 && latexmk -pdf M3_SachetKanchugar.tex
 ```
 
 `plot_visuals.py`, `plot_poster.py`, the label-filter counts and the cost table also read `data/` (rebuilt below);
