@@ -1,0 +1,25 @@
+.env
+.venv/
+data/
+__pycache__/
+.DS_Store
+# LaTeX build files
+M1/build*/
+*.aux
+*.log
+!results/*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+# M2 drafts and personal assets
+M2/v1_backup/
+M2/script_reading_old.md
+M2/poster_v1_text.tex
+M2/assets/headshot_circle.png
+*.mp4
+*.mov

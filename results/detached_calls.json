@@ -1,0 +1,32 @@
+{
+ "s30000_seed0": {
+  "call_id": "fc-01M8TYQ8ZCYMMKCDYV74Y4TSJD",
+  "data": "train_30000.jsonl",
+  "seed": 0,
+  "done": true
+ },
+ "h5000_seed0": {
+  "call_id": "fc-01M8TYQCFY3GP44WHZ2YHHCRNX",
+  "data": "train_hard_5000.jsonl",
+  "seed": 0,
+  "done": true
+ },
+ "h5000_seed1": {
+  "call_id": "fc-01M8TYQDWZ091AD41JPNA7AH10",
+  "data": "train_hard_5000.jsonl",
+  "seed": 1,
+  "done": true
+ },
+ "h5000_seed2": {
+  "call_id": "fc-01M8TYQFEVPFNY65MYD7EVQ2XZ",
+  "data": "train_hard_5000.jsonl",
+  "seed": 2,
+  "done": true
+ },
+ "s94000_seed0": {
+  "call_id": "fc-01M8YNPA6P3CCR4VG8CHR8RBWE",
+  "data": "train_94000.jsonl",
+  "seed": 0,
+  "done": true
+ }
+}

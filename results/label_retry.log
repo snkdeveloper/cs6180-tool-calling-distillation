@@ -1,0 +1,18 @@
+8169 pool rows have no label; labeling them with the normal API
+10:22 retry 500/8169: labeled 463, errors 37 ["BadRequestError: Error code: 400 - Invalid schema for function 'generate_test_cases_helper': ['array', 'object', 'obj"]; $0.0608
+10:28 retry 1000/8169: labeled 500, errors 0 []; $0.0634
+10:33 retry 1500/8169: labeled 500, errors 0 []; $0.0444
+10:38 retry 2000/8169: labeled 498, errors 2 ["BadRequestError: Error code: 400 - Invalid schema for function 'flatten_3d_array': 'dict' is not valid under any of t"]; $0.0435
+10:40 retry 2500/8169: labeled 499, errors 1 ["BadRequestError: Error code: 400 - Invalid schema for function 'subsample_samples': ['array', 'array'] is not valid u"]; $0.0340
+10:42 retry 3000/8169: labeled 499, errors 1 ["BadRequestError: Error code: 400 - Invalid schema for function 'same_voltage_level': ['array', 'object', 'object'] is"]; $0.0341
+10:44 retry 3500/8169: labeled 499, errors 1 ["BadRequestError: Error code: 400 - Invalid schema for function 'swap_sum': ['array', 'array'] is not valid under any "]; $0.0334
+10:46 retry 4000/8169: labeled 500, errors 0 []; $0.0349
+10:50 retry 4500/8169: labeled 498, errors 2 ["BadRequestError: Error code: 400 - Invalid schema for function 'get_all_instances': ['array', 'array', 'integer', 'st"]; $0.0424
+10:54 retry 5000/8169: labeled 499, errors 1 ["BadRequestError: Error code: 400 - Invalid schema for function 'logarithms': ['array', 'array'] is not valid under an"]; $0.0438
+10:58 retry 5500/8169: labeled 500, errors 0 []; $0.0435
+11:00 retry 6000/8169: labeled 500, errors 0 []; $0.0337
+11:04 retry 6500/8169: labeled 500, errors 0 []; $0.0427
+11:09 retry 7000/8169: labeled 500, errors 0 []; $0.0444
+11:15 retry 7500/8169: labeled 500, errors 0 []; $0.0530
+11:20 retry 8000/8169: labeled 500, errors 0 []; $0.0526
+11:21 retry 8169/8169: labeled 169, errors 0 []; $0.0114

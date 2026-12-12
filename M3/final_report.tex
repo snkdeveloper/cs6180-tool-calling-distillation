@@ -1,0 +1,574 @@
+\documentclass{article}
+
+\PassOptionsToPackage{numbers,compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\graphicspath{{../results/}}
+\input{../results/report_tables.tex}
+
+\makeatletter\renewcommand{\@noticestring}{CS6180 Generative AI, Fall 2026: Final Project Report (M3).}\makeatother
+\definecolor{nured}{HTML}{C8102E}
+
+\title{How Much Training Data Does a Small Language Model Need to Replace a Large Language Model at Tool Calling?}
+
+\author{%
+  Sachet Kanchugar\\
+  Khoury College of Computer Sciences\\
+  Northeastern University\\
+  \texttt{kanchugar.s@northeastern.edu}
+  \And
+  Ryan Rad\\
+  Khoury College of Computer Sciences\\
+  Northeastern University\\
+  \texttt{r.rad@northeastern.edu}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A recent position paper argues that small language models can take over the narrow, repetitive tool calls that AI
+agents send to large models, after training on 10k--100k of the large model's logged calls. We measure this claim.
+A large teacher model (\texttt{gpt-4o-mini}) answered 96,502 public tool-calling requests; we trained a 1.5-billion-parameter
+student (Qwen2.5-1.5B-Instruct, LoRA) on nested subsets of 500 to 94,000 of those answers, with three seeds up to 10k,
+and scored every student with the official Berkeley Function Calling Leaderboard checker on five kinds of call.
+Whether the student catches the teacher depends on the kind of call, not on a single data budget. Calls that pick
+among several tools, one or several at a time, reach the teacher (bootstrap 95\% intervals include zero) by 10k examples.
+Calls that repeat one tool several times close from 24 to 9 points behind but stay significantly below the
+teacher at 94k. Simple single calls never move: the untrained model is already 3 points from the teacher, and
+training does not close that gap. Recognising that no tool fits gets \emph{worse} with training, because the teacher
+itself calls a tool on half of such training requests and those requests are only 2\% of the data; raising their
+share to 10\% beats 94k ordinary examples with 2.5k. Finally, the student's remaining errors concentrate on the
+questions the teacher also gets wrong (68\% vs.\ 12\% failure rates at 94k): distillation pulls the student toward
+the teacher's ceiling, including its mistakes, rather than past it.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+
+LLM agents act through \emph{function calls} (also called tool calls): given a user request and a description
+(\emph{schema}) of every available tool, the model must reply with a call that names the right tool and fills in valid
+arguments, or reply in plain text when no tool applies. A call with a wrong tool, a wrong argument or a malformed
+reply cannot be executed, so the agent's step fails. Most agents send every such call to a large, general-purpose model
+billed per token, although the calls are short and repetitive. Belcak et al.~\citep{belcak} argue that \emph{small
+language models} (SLMs, under about 10B parameters) are sufficient, better suited and cheaper for this work. They
+propose logging an agent's calls to the large model and fine-tuning an SLM on them, and estimate that 10k--100k logged
+examples suffice. Theirs is a position paper without experiments, and that number has not been measured for
+function calling.
+
+The question matters to anyone deciding when to move an agent's calls off a large model: on-device assistants
+that must work offline, hospitals and banks whose requests cannot leave their servers, and high-volume support agents
+where per-call cost and latency add up. Prior work shows that SLMs trained on large function-calling corpora can match
+much larger models on the Berkeley Function Calling Leaderboard (BFCL)~\citep{bfcl,apigen,xlam}, but reports only the
+end point, not how accuracy grows with data or which kinds of call need the most.
+
+We call the large model the \emph{teacher} and the small model the \emph{student}; training the student on the
+teacher's answers is \emph{distillation}~\citep{hinton}. Our research question:
+
+\begin{quote}\emph{How many teacher-written examples does a 1.5B-parameter student need before it makes function calls
+as accurately as its teacher, and does that number depend on the kind of call?}\end{quote}
+
+We vary one factor, the number of training examples (0 to 94k, nested subsets with fixed call-type shares), hold the
+student, training recipe, prompt format and test set fixed, and score each student per call type against the teacher's
+own BFCL score. Our proposal (M1) predicted that simple calls would match the teacher within 1k--2.5k examples and that
+parallel calls would never catch up. The findings:
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item \textbf{The answer depends on the call type} (Fig.~\ref{fig:curves}, \ref{fig:ci}). Choosing among several
+tools (\emph{multiple}) and making several calls to different tools (\emph{parallel multiple}) are statistically
+indistinguishable from the teacher from 10k examples on. Several calls to one tool (\emph{parallel}) improves the most
+(24$\to$9 points behind) but remains significantly behind at 94k.
+\item \textbf{The simple-call hypothesis was wrong.} The untrained student is already within 3 points on simple calls,
+and no training size closes the last 3--9 points.
+\item \textbf{Training makes the student worse at declining} when no tool fits, traced to the teacher's own labels:
+it called a tool on 51\% of the no-fit training requests. Raising those requests from 2\% to 10\% of a 2.5k set
+recovers more accuracy than 94k ordinary examples.
+\item \textbf{The student inherits the teacher's mistakes.} With more data, the student's errors move onto the
+questions the teacher fails; the teacher's score is a ceiling, not just a target.
+\end{enumerate}
+
+%======================================================================
+\section{Literature review}
+\label{sec:lit}
+
+\paragraph{Tool use in language models.} Toolformer~\citep{toolformer} showed that a 6.7B model can teach itself when
+and how to call APIs from a few demonstrations per tool. Gorilla~\citep{gorilla} fine-tuned a 7B LLaMA model on API
+documentation and reported more accurate API calls than GPT-4 on its APIBench benchmark. ToolLLM~\citep{toolllm} used
+ChatGPT to write instructions and solution paths for 16k real REST APIs and fine-tuned LLaMA on them, reaching
+performance comparable to ChatGPT. These works establish that open models \emph{can} learn tool use from
+model-written data; they train at one data scale and do not ask how much is needed.
+
+\paragraph{Function-calling data and evaluation.} APIGen~\citep{apigen} generates function-calling data with a
+three-stage check (format, execution, semantic) and releases xLAM-60k; xLAM~\citep{xlam} models trained on it, including
+1B and 7B versions, rank high on BFCL. BFCL~\citep{bfcl} is the standard benchmark: it scores calls by parsing them into
+a syntax tree and comparing tool name, argument names, values and types against a set of accepted answers (an
+\emph{AST checker}), and it separates call types (Table~\ref{tab:kinds}). We use its official checker and its
+non-live categories, and build our training pool from the public \texttt{apigen-function-calling} release~\citep{argilla}.
+
+\paragraph{Distillation and imitation.} Knowledge distillation~\citep{hinton} trains a small model to match a large
+model's outputs. Stanton et al.~\citep{stanton} found that students often fail to match their teachers even with
+enough capacity, partly due to optimization difficulty. For LLMs, Gudibande et al.~\citep{gudibande} showed that models
+imitating ChatGPT copy its style but close little of the capability gap on tasks not well covered by imitation data,
+and that more imitation data helped little. LIMA~\citep{lima} argued the opposite side for alignment: a model's
+knowledge comes from pretraining, and about 1,000 examples suffice to teach the response format. Function calling sits
+between these views: part of it is format (emit a well-formed call), part of it is skill (split one request into the
+right set of calls).
+
+\paragraph{The gap.} Belcak et al.~\citep{belcak} make the SLM-for-agents case and propose the 10k--100k figure, but
+measure nothing. Function-calling SLM papers~\citep{apigen,xlam,gorilla} report end-point accuracy, not learning curves
+per call type, and they train on curated data rather than on a single teacher's logged answers, so they cannot say
+whether the student inherits the teacher's errors. Our study fills this gap with a controlled data-scaling experiment
+on a single teacher's labels, per call type, against the teacher's own score. From the literature we take the
+evaluation (BFCL's checker~\citep{bfcl}), the data source~\citep{apigen,argilla}, the parameter-efficient training
+method LoRA~\citep{lora}, and two hypotheses to test: format is cheap to learn~\citep{lima,belcak}, and imitation
+inherits the teacher's limits~\citep{gudibande,stanton}.
+
+%======================================================================
+\section{Methodology}
+\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!55, rounded corners=2pt, align=center, font=\scriptsize, minimum height=1.05cm,
+              text width=2.05cm, fill=black!3},
+  hl/.style={box, draw=nured, fill=nured!6},
+  arr/.style={-{Stealth[length=2.2mm]}, black!65, thick}, node distance=0.42cm]
+\node[box] (pool) {\textbf{Public requests}\\109,402 $\to$ 96,547\\(filter, dedupe,\\drop BFCL near-copies)};
+\node[box, right=of pool] (teach) {\textbf{Teacher}\\gpt-4o-mini answers\\every request\\(\$4.71 total)};
+\node[box, right=of teach] (filt) {\textbf{Schema check}\\drop invalid answers\\(2.0\%)\\94,592 kept};
+\node[hl, right=of filt] (sub) {\textbf{Nested subsets}\\0.5k, 1k, 2.5k, 5k,\\10k, 30k, 94k\\same call-type mix};
+\node[box, below=0.55cm of sub] (stu) {\textbf{Student}\\Qwen2.5-1.5B + LoRA\\seeds 0--2\\(1 seed at 30k, 94k)};
+\node[box, left=of stu] (bfcl) {\textbf{BFCL checker}\\1,240 test questions,\\5 call types};
+\node[box, left=of bfcl] (cmp) {\textbf{Compare to teacher}\\per call type:\\gap, 95\% CI,\\error types};
+\node[box, left=of cmp] (base) {\textbf{Baselines}\\untrained student,\\3-shot prompt,\\teacher itself};
+\draw[arr] (pool) -- (teach); \draw[arr] (teach) -- (filt); \draw[arr] (filt) -- (sub);
+\draw[arr] (sub) -- (stu); \draw[arr] (stu) -- (bfcl); \draw[arr] (bfcl) -- (cmp); \draw[arr] (base) -- (cmp);
+\end{tikzpicture}
+\caption{Experimental pipeline. Only the number of training examples changes between runs (red box); the student,
+training recipe, prompt format and test set are fixed. Teacher answers become the student's training targets.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{table}[t]
+\caption{The five BFCL call types we test (examples are ours). Each test question offers one or more tools; the model
+must use only the tools needed. Numbers of test questions in brackets.}
+\label{tab:kinds}
+\centering\scriptsize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+Call type & What the model must work out & Tools given & Request $\rightarrow$ correct reply\\
+\midrule
+Simple [400] & The arguments for the one tool & weather & ``Weather in Boston?'' $\rightarrow$ \texttt{weather("Boston")}\\
+Multiple [200] & Which tool fits, then its arguments & weather, stocks, currency & ``100 USD in euros?'' $\rightarrow$ \texttt{currency(100,"USD","EUR")}\\
+Parallel [200] & Several calls to one tool & weather & ``Weather in Boston and Paris?'' $\rightarrow$ \texttt{weather("Boston")}, \texttt{weather("Paris")}\\
+Parallel multiple [200] & Calls to different tools & weather, currency & ``Paris weather and 100 USD in euros'' $\rightarrow$ \texttt{weather("Paris")}, \texttt{currency(\dots)}\\
+Irrelevance [240] & No tool fits, so make no call & weather & ``Who wrote Hamlet?'' $\rightarrow$ plain-text answer, no call\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Approaches compared and why}
+We compare students trained on increasing amounts of teacher-written data with three baselines
+(Fig.~\ref{fig:pipeline}): the \textbf{untrained student} (0 examples, measures what training adds), the student given
+\textbf{three worked examples in its prompt} instead of training (tests whether any training data is needed;
+\emph{in-context learning}), and the \textbf{teacher} itself (the ceiling a distilled student is expected to approach).
+Distilling from logged teacher answers, rather than training on curated reference answers, is the procedure Belcak et
+al.\ propose, so it is the one we measure. A 1.5B student is small enough to run on a laptop or phone, which is the
+deployment that motivates the question.
+
+\subsection{Data}
+\textbf{Training requests.} We start from \texttt{apigen-function-calling}~\citep{argilla} (109,402 requests with tool
+schemas, CC-BY-4.0: xLAM-60k~\citep{apigen} plus 49,402 Synth-APIGen requests). We keep the six request types that map
+to BFCL call types (simple, multiple, parallel, parallel with extra tools offered, parallel multiple, irrelevance),
+drop tools that BFCL's schema converter cannot handle or whose names are not valid OpenAI function names, drop exact
+duplicate requests, and remove 2,768 \emph{near-copies} of the 1,240 BFCL test questions (fuzzy token-set similarity
+$\geq 90$, \texttt{rapidfuzz}) so no test question leaks into training. This leaves 96,547 requests
+(Table~\ref{tab:data}). The pool is shuffled once (seed 6180) and each training size takes the first $N$ usable
+requests, so every smaller set is contained in every larger one and the call-type mix stays fixed: multiple 30.6\%,
+parallel multiple 20.1\%, parallel with extra tools 19.5\%, parallel 14.5\%, simple 13.5\%, irrelevance 1.9\% at every size.
+
+\begin{table}[t]
+\caption{Data pipeline. Each step's count is the number of requests remaining. The teacher-label schema check drops
+2.0\% of answers, mostly for argument type mismatches.}
+\label{tab:data}
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Step & Requests\\
+\midrule
+Public release (\texttt{apigen-function-calling}) & 109,402\\
+Keep request types that map to BFCL call types & 105,361\\
+Keep tools BFCL's converter and OpenAI's API accept & 103,176\\
+Drop exact duplicate requests & 99,315\\
+Drop near-copies of BFCL test questions (similarity $\geq$ 90) & 96,547\\
+Teacher answered (after retries) & 96,502\\
+Teacher answer passes schema check (training pool) & 94,592\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Teacher labels.} \texttt{gpt-4o-mini-2024-07-18} answered every request through OpenAI's Batch API (with
+normal-API retries for failed requests), temperature 0, with no system prompt, the request as the only user message,
+and the tools converted by BFCL's own OpenAI converter, so the teacher sees each request exactly as BFCL shows it at test
+time. Each answer passes a \emph{schema check}: every called tool exists, required arguments are present, no argument is
+invented, and argument types match. 1,910 answers (2.0\%) fail and are excluded (1,529 type mismatches, 316 missing
+required arguments, 65 invented arguments or invalid JSON). Answers with no tool call are kept as plain-text replies,
+which is the correct behaviour for irrelevance requests. Labeling cost \$4.71 in total.
+
+\textbf{Test set.} The five non-live BFCL categories (1,240 questions; Table~\ref{tab:kinds}), scored by the official
+\texttt{bfcl-eval} package (version 2026.3.23) with its AST checker. Accuracy is the share of questions answered
+correctly. The teacher's own scores come from the same package: 88.3 (simple), 88.0 (multiple), 88.0 (parallel), 79.0
+(parallel multiple), 83.3 (irrelevance).
+
+\subsection{Student training and evaluation}
+The student is Qwen2.5-1.5B-Instruct~\citep{qwen2}, an open-weight model with a native tool-call format. We train with
+\emph{LoRA}~\citep{lora}: the base model's weights stay frozen and small trainable low-rank matrices are added to each
+linear layer, which makes training cheap and keeps runs comparable. Training prompts are built with BFCL's own Qwen
+prompt formatter, so the student sees the same prompt format in training and at test; the loss is computed only on the
+teacher's reply. Table~\ref{tab:hyper} lists the settings, identical for every run. All runs use one NVIDIA A100-40GB on
+Modal in bf16. Evaluation generates with vLLM~\citep{vllm} through BFCL's harness (greedy decoding). The 3-shot
+baseline places three held-out teacher-labeled examples (one simple, one parallel multiple, one irrelevance) in the
+system prompt.
+
+\begin{table}[t]
+\caption{Training settings, fixed across all runs (\texttt{code/modal\_app.py}).}
+\label{tab:hyper}
+\centering\small
+\begin{tabular}{ll}
+\toprule
+Setting & Value\\
+\midrule
+LoRA rank / alpha / dropout & 16 / 32 / 0.05\\
+LoRA target layers & all attention and MLP projections\\
+Learning rate & $2\times10^{-4}$, cosine schedule, 3\% warmup\\
+Epochs / effective batch & 2 / 16 (4 per step $\times$ 4 accumulation)\\
+Max sequence length & 2,048 tokens (48 of 94k examples truncated)\\
+Precision & bf16, gradient checkpointing\\
+Training seeds & 0, 1, 2 (30k and 94k: seed 0 only)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Sizes and seeds.} Sizes 500, 1k, 2.5k, 5k and 10k are each trained with three seeds; 30k and 94k once each, for
+compute (94k took 5.3 GPU-hours). The seed changes the LoRA initialisation and data order, not the data.
+
+\textbf{Upsampling ablation.} To test whether the irrelevance drop comes from the data mix, we built a \emph{hard mix}
+at 2.5k and 5k (three seeds each): 20\% each of the three parallel types, 10\% irrelevance, 15\% each of simple and
+multiple, drawn in the same pool order so the 2.5k set is nested in the 5k set.
+
+\textbf{Statistics.} For each call type and size we report the student's accuracy minus the teacher's (the \emph{gap})
+and a \emph{paired bootstrap} 95\% confidence interval: we resample the test questions with replacement 10,000 times
+(seed 6180), recompute student and teacher accuracy on the same resampled questions, and take the 2.5th and 97.5th
+percentiles of the gap. For 3-seed sizes the student's per-question correctness is averaged over seeds first. An interval
+that excludes zero means the gap is unlikely to be an accident of which test questions BFCL happens to contain. Seed
+spread is reported separately as a standard deviation (s.d.).
+
+\textbf{Error analysis.} BFCL labels each failure; we group the labels into wrong format, wrong tool, wrong or missing
+argument, wrong number of calls, and called a tool when none fits (\texttt{code/summarize.py}). For the ceiling check
+we split the test questions into those the teacher gets wrong (177 of 1,240) and right, and measure how often the student
+fails each group.
+
+\subsection{Pivots from the proposal}
+(1) The largest size is 94k, not 100k: the filtered pool holds 96,547 requests and 94,592 pass the schema check. (2)
+The proposal named OpenRouter as the teacher's provider; we called OpenAI directly to use its Batch API at half price.
+(3) The irrelevance drop at 2.5k (Sec.~\ref{sec:irr}) prompted the upsampling ablation, which was not in the proposal.
+(4) The proposal promised a cost-and-latency comparison; we report cost (Sec.~\ref{sec:cost}) but not per-call latency,
+because the teacher was labeled in batch mode, which has no meaningful per-call latency.
+
+%======================================================================
+\section{Experimental results and discussion}
+\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_curves.pdf}
+\caption{BFCL accuracy against the number of teacher-written training examples, per call type. Dashed: teacher. Cross:
+3 examples in the prompt instead of training. Error bars: s.d.\ over 3 seeds (sizes 0.5k--10k). Multiple and parallel
+multiple reach the teacher; parallel climbs but stays below; simple is flat; irrelevance first drops.}
+\label{fig:curves}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_ci.pdf}
+\caption{Student minus teacher (points) with paired bootstrap 95\% intervals (shaded). Grey band: within 2 points of the
+teacher. Hollow markers: single run (0 examples, 30k, 94k). An interval above or touching zero means the student is
+statistically indistinguishable from the teacher.}
+\label{fig:ci}
+\end{figure}
+
+\begin{table}[t]
+\caption{BFCL accuracy (\%) per call type. 2.5k: mean\,$\pm$\,s.d.\ over 3 seeds; 94k: single run. Bold: within 2
+points of the teacher. The 94k student is within 2 points of the teacher on two of five call types.}
+\label{tab:main}
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Call type & Untrained & 3-shot & 2.5k & 10k & 94k & Teacher\\
+\midrule
+Simple & 85.2 & 70.2 & 85.3\,$\pm$\,0.6 & 83.7\,$\pm$\,0.1 & 83.2 & 88.3\\
+Multiple & 82.5 & 85.5 & \textbf{86.0}\,$\pm$\,0.5 & \textbf{87.8}\,$\pm$\,0.3 & \textbf{86.0} & 88.0\\
+Parallel & 64.0 & 76.0 & 73.7\,$\pm$\,1.0 & 73.8\,$\pm$\,0.8 & 79.0 & 88.0\\
+Parallel multiple & 70.0 & 71.5 & 69.8\,$\pm$\,2.0 & \textbf{77.0}\,$\pm$\,0.5 & \textbf{80.0} & 79.0\\
+Irrelevance & 70.0 & 65.4 & 62.4\,$\pm$\,5.2 & 65.6\,$\pm$\,2.1 & 72.1 & 83.3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How many examples? It depends on the call type}
+Figures~\ref{fig:curves} and~\ref{fig:ci} and Table~\ref{tab:main} answer the research question. Using the
+proposal's criterion (within 2 points of the teacher) and the bootstrap interval:
+
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=1pt]
+\item \textbf{Multiple} reaches the criterion at 2.5k (gap $-2.0$, interval $[-7,+3]$) and stays there; its interval
+includes zero at every size from 1k.
+\item \textbf{Parallel multiple} is 7--11 points behind up to 5k (intervals exclude zero), then jumps to $-2.0$ at 10k,
+with all three seeds agreeing (s.d.\ 0.5), and matches the teacher at 30k and 94k ($0.0$, $+1.0$).
+\item \textbf{Parallel} improves steadily, from $-24$ untrained to $-9$ at 94k, but every interval excludes zero. From
+2.5k to 94k it gains about 1 point per doubling of data; if that rate held, closing the last 9 points would take far more
+than 100k examples.
+\item \textbf{Simple} never reaches the criterion. The untrained student is already 3 points behind with an interval
+that includes zero; training first lowers accuracy (500 examples: $-8.7$), then returns to $-3$ to $-5$.
+\item \textbf{Irrelevance} gets worse before it gets better and never comes within 11 points (Sec.~\ref{sec:irr}).
+\end{itemize}
+
+So the 10k--100k figure is roughly right for two call types, too pessimistic for none, and too optimistic for parallel
+calls and for declining. A single data budget does not describe when a student is ready; the call-type mix of an agent's
+traffic decides it. Our hypothesis was half right: parallel calls did stay behind (though parallel multiple did not),
+and simple calls did not ``match quickly'': they had little to learn.
+
+\textbf{Training vs.\ prompting.} Three in-prompt examples help parallel (+12 over untrained) and multiple (+3), but
+hurt simple ($-15$) and irrelevance ($-5$): worked examples teach the shape of a parallel call but disturb a format the
+model already handles. From 10k examples on, training beats 3-shot on every type except parallel, where 3-shot (76.0) is not
+overtaken until 30k.
+
+\subsection{Why simple calls do not improve}
+The untrained Qwen2.5-1.5B-Instruct already emits well-formed tool calls for 85\% of simple questions; it was
+instruction-tuned with this format. LIMA's view~\citep{lima} that a small amount of data teaches the format holds, but
+here the format was already learned, so there was nothing cheap left to gain. The remaining simple errors are almost
+all argument values: a string or number outside BFCL's accepted answers, or a needed optional argument left out (45 of
+the 56 errors of the 2.5k seed-0 student). These are the same kind of error the teacher makes (it fails 47 of 400 simple
+questions, 31 on argument values or types), and more teacher data does not fix them. Small training sets briefly disrupt the already-correct format (500 examples: $-5.6$ vs.\ untrained, the
+largest drop of any type), which suggests the first examples shift output style before they add skill.
+
+\subsection{What training fixes in parallel calls, and what it does not}
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{fig_errors.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{fig_upsample.pdf}
+\end{minipage}
+\caption{\textbf{Left:} why parallel calls fail (share of the 200 parallel questions). Training nearly removes
+wrong-count errors (24\%$\to$7\%) but argument errors rise (10\%$\to$19\%): the student now attempts the right number of
+calls and gets some of their arguments wrong. \textbf{Right:} irrelevance accuracy. Ordinary training at 2.5k and 5k is
+below the untrained model; the hard mix (10\% irrelevance instead of 1.9\%) beats 94k ordinary examples. Error bars:
+s.d.\ over 3 seeds.}
+\label{fig:errors}
+\end{figure}
+
+Figure~\ref{fig:errors} (left) breaks down parallel failures. The untrained student mostly makes the \emph{wrong number
+of calls} (24\% of questions), usually one call where several are needed. After 2.5k examples, wrong-count errors fall
+to 7\%, close to the teacher's 1.5\%, but argument errors nearly double, to 19\% against the teacher's 10\% (an
+argument error here means at least one call matches no accepted answer). Tracing each question for the 2.5k seed-0
+student, its 39 argument errors are 17 questions the untrained model also got wrong on arguments, 13 it got wrong on
+call count (now the right count, but wrong arguments), and 9 it had answered correctly. Training therefore teaches the \emph{structure} of parallel calls quickly and their \emph{content}
+slowly, which is why parallel accuracy rises in two phases: a jump up to 2.5k, then a slow climb.
+
+\subsection{Irrelevance: the student learns the teacher's habit}
+\label{sec:irr}
+Declining is the only skill that gets worse with data (70.0 untrained $\to$ 58.3 at 1k, interval $[-31,-19]$ against the
+teacher). Two causes combine. First, irrelevance requests are 1.9\% of the training mix, so a 2.5k set contains about
+48. Second, the teacher's own answers to them are unreliable: comparing the teacher's tool choices with the dataset's
+reference answers (Fig.~\ref{fig:agree}), it agrees on 94--98\% of requests for every other type, but on only 49\% of
+irrelevance requests; on the other 51\% it calls a tool where the reference says none fits. The student therefore sees
+mostly examples that call a tool, and many of the few no-fit examples also call one.
+
+The upsampling ablation (Fig.~\ref{fig:errors}, right) isolates the share. With 10\% irrelevance and everything else
+fixed, 2.5k examples reach 72.9\,$\pm$\,0.7 and 5k reach 73.8\,$\pm$\,3.0, above the untrained model and above 94k
+ordinary examples (72.1). Raising the share fixes the drop; it does not reach the teacher (83.3), which matches the
+label-noise explanation: the extra examples are still the teacher's half-wrong labels. Upsampling cost nothing measurable
+elsewhere: every other call type moves by less than 2 points, within seed noise (Appendix Table~\ref{tab:hard}).
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{fig_agree.pdf}
+\caption{Share of training requests where the teacher calls the same tools as the dataset's reference answer. On
+irrelevance requests the teacher calls a tool half the time.}
+\label{fig:agree}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{fig_overlap.pdf}
+\caption{Student failure rate on the 177 test questions the teacher gets wrong (red) and the 1,063 it gets right
+(grey), pooled over call types. Training removes errors only where the teacher is right.}
+\label{fig:overlap}
+\end{minipage}
+\end{figure}
+
+\subsection{Ceiling check: does the student copy the teacher's mistakes?}
+If distillation copies the teacher, the student's errors should concentrate on the questions the teacher fails.
+Figure~\ref{fig:overlap} and Table~\ref{tab:overlap} test this. The untrained student fails 50\% of the teacher's wrong
+questions and 20\% of its right ones: some questions are simply hard for both models. With training, the two rates
+diverge. At 94k the student fails 68\% of the teacher's wrong questions but only 12\% of its right ones; the ratio grows
+from 2.5$\times$ to 5.9$\times$. All of the student's improvement comes from questions the teacher already answers
+correctly; on the questions the teacher gets wrong, the student gets \emph{worse}. The sharpest case is irrelevance: at
+94k the student fails 95\% (38 of 40) of the no-fit questions the teacher fails.
+
+This explains the ceiling in parallel multiple, where the student reaches 80.0 against the teacher's 79.0 and goes no
+further, and agrees with Gudibande et al.~\citep{gudibande}: imitation can approach the imitated model's behaviour,
+including its errors, but more imitation data does not take the student past it. Practically, a team distilling an
+agent's logs inherits every systematic mistake of the large model, so those logs should be filtered against a reference
+(as our schema check does for format, but not for content).
+
+\begin{table}[t]
+\caption{Ceiling check by call type: student failure rate (\%) on questions the teacher gets wrong (T wrong) and right
+(T right). With 2.5k examples the gap between the two widens in every call type.}
+\label{tab:overlap}
+\centering\small
+\OverlapTable
+\end{table}
+
+\subsection{Cost}
+\label{sec:cost}
+Labeling all 96,502 requests with the teacher cost \$4.71 (mostly at Batch API prices: \$0.049 per 1k calls; \$0.088
+per 1k at normal prices). Training the 2.5k student cost about \$0.31 of A100 time and the 94k student \$11.17; all logged
+training and evaluation jobs together cost about \$28. Running the student over all 1,240 BFCL questions took a median 186
+seconds on the A100, including model loading and scoring, which is \$0.088 per 1k calls at \$2.10 per GPU-hour: the same
+as the teacher's normal-API price. On a rented data-centre GPU at this small batch size the student is therefore not
+cheaper per call; its advantages are where the proposal located them: no per-token bill on hardware already owned, data
+that stays on the device, and no network round trip. A 1.5B model in bf16 needs about 3\,GB, which fits on a laptop GPU
+or recent phone. We did not measure on-device latency.
+
+\subsection{Limitations}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=1pt]
+\item \textbf{Single seeds at 30k and 94k.} The largest sizes have no seed spread; their intervals reflect only test-set
+sampling. Seed s.d.\ at 10k is at most 2.1 points (irrelevance), so conclusions that depend on differences smaller than
+that at 30k or 94k are flagged in the text.
+\item \textbf{One student, one teacher, one benchmark.} We test a 1.5B Qwen student and a gpt-4o-mini teacher on BFCL's
+non-live, single-turn categories. Multi-turn and live (user-contributed) categories, other model families and larger
+students may behave differently.
+\item \textbf{The test set is small for some types.} 200 questions per type give intervals about $\pm6$ points wide, so
+gaps under about 5 points cannot be distinguished from zero for a single run.
+\item \textbf{Teacher reference agreement is a proxy.} Fig.~\ref{fig:agree} compares tool \emph{names} with the dataset's
+reference answers, which are themselves generated; it measures disagreement, not certainty that the teacher is wrong.
+\item \textbf{Fixed recipe.} We did not tune hyperparameters per size; a larger learning rate or more epochs could move
+the small-data points.
+\end{itemize}
+
+\subsection{What we would do differently}
+Given more time and compute we would (i) run three seeds at 30k and 94k; (ii) filter or correct the teacher's labels
+against the dataset's reference answers, to separate data quantity from label quality, which our results suggest matters
+more; (iii) evaluate on BFCL's live and multi-turn categories to see whether the per-type picture holds outside
+single-turn calls; and (iv) measure latency on a laptop to quantify the deployment case directly.
+
+%======================================================================
+\section{Conclusion and future work}
+\label{sec:conclusion}
+
+We measured how much teacher-written data a 1.5B student needs to match its teacher at function calling, the open
+quantity in the argument for small models in agents~\citep{belcak}. The answer depends on the kind of call. Choosing
+among tools reaches the teacher with 2.5k--10k examples; making several calls to one tool improves steadily but is still
+9 points behind at 94k; simple calls start near the teacher and do not move; and declining when no tool fits gets worse
+with ordinary training because the teacher's own answers to those requests are half wrong, a problem fixed more cheaply
+by raising their share than by adding data. Across all types the student's remaining errors concentrate on the teacher's
+errors. For practitioners, this means the decision to hand an agent's calls to a small model should be made per call
+type and should account for the teacher's mistakes, which the student will copy.
+
+Next steps: (1) distill from cleaned labels (teacher answers checked against reference answers or execution) at a fixed
+size, to measure how much of each remaining gap is label quality rather than quantity; (2) route per call type, sending
+simple and multiple calls to the student and parallel and no-fit requests to the teacher, and measure end-to-end accuracy
+and cost on an agent trace; (3) repeat the scaling curve with a 0.5B and a 3B student to see whether the parallel gap is a
+capacity limit; (4) extend to BFCL multi-turn categories, where errors compound across steps.
+
+\begin{ack}
+No external funding was received for this work, and the authors declare no competing interests. GPU time was rented
+from Modal and teacher labels were bought from the OpenAI API.
+\end{ack}
+
+{\small
+\bibliographystyle{plainnat}
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem[Belcak et~al.(2025)]{belcak} P.~Belcak, G.~Heinrich, S.~Diao, Y.~Fu, X.~Dong, S.~Muralidharan, Y.~C.~Lin, and
+P.~Molchanov. Small language models are the future of agentic {AI}. \emph{arXiv:2506.02153}, 2025.
+\bibitem[Patil et~al.(2025)]{bfcl} S.~G.~Patil, H.~Mao, F.~Yan, C.~C.-J.~Ji, V.~Suresh, I.~Stoica, and J.~E.~Gonzalez. The
+{B}erkeley {F}unction {C}alling {L}eaderboard ({BFCL}): From tool use to agentic evaluation of large language models.
+In \emph{ICML}, 2025.
+\bibitem[Liu et~al.(2024)]{apigen} Z.~Liu, T.~Hoang, J.~Zhang, M.~Zhu, T.~Lan, S.~Kokane, J.~Tan, W.~Yao, Z.~Liu, Y.~Feng,
+et~al. {APIGen}: Automated pipeline for generating verifiable and diverse function-calling datasets.
+\emph{arXiv:2406.18518}, 2024.
+\bibitem[Zhang et~al.(2024)]{xlam} J.~Zhang, T.~Lan, M.~Zhu, Z.~Liu, T.~Hoang, S.~Kokane, W.~Yao, J.~Tan, A.~Prabhakar,
+H.~Chen, et~al. {xLAM}: A family of large action models to empower {AI} agent systems. \emph{arXiv:2409.03215}, 2024.
+\bibitem[Argilla(2024)]{argilla} Argilla. apigen-function-calling (xLAM-60k + Synth-APIGen-v0.1). Hugging Face dataset,
+2024. \url{https://huggingface.co/datasets/argilla/apigen-function-calling}.
+\bibitem[Hinton et~al.(2015)]{hinton} G.~Hinton, O.~Vinyals, and J.~Dean. Distilling the knowledge in a neural network.
+\emph{arXiv:1503.02531}, 2015.
+\bibitem[Stanton et~al.(2021)]{stanton} S.~Stanton, P.~Izmailov, P.~Kirichenko, A.~A.~Alemi, and A.~G.~Wilson. Does
+knowledge distillation really work? In \emph{NeurIPS}, 2021.
+\bibitem[Gudibande et~al.(2024)]{gudibande} A.~Gudibande, E.~Wallace, C.~Snell, X.~Geng, H.~Liu, P.~Abbeel, S.~Levine, and
+D.~Song. The false promise of imitating proprietary {LLMs}. In \emph{ICLR}, 2024.
+\bibitem[Zhou et~al.(2023)]{lima} C.~Zhou, P.~Liu, P.~Xu, S.~Iyer, J.~Sun, Y.~Mao, X.~Ma, A.~Efrat, P.~Yu, L.~Yu, et~al.
+{LIMA}: Less is more for alignment. In \emph{NeurIPS}, 2023.
+\bibitem[Schick et~al.(2023)]{toolformer} T.~Schick, J.~Dwivedi-Yu, R.~Dess\`{i}, R.~Raileanu, M.~Lomeli, E.~Hambro,
+L.~Zettlemoyer, N.~Cancedda, and T.~Scialom. Toolformer: Language models can teach themselves to use tools. In
+\emph{NeurIPS}, 2023.
+\bibitem[Patil et~al.(2024)]{gorilla} S.~G.~Patil, T.~Zhang, X.~Wang, and J.~E.~Gonzalez. Gorilla: Large language model
+connected with massive {APIs}. In \emph{NeurIPS}, 2024.
+\bibitem[Qin et~al.(2024)]{toolllm} Y.~Qin, S.~Liang, Y.~Ye, K.~Zhu, L.~Yan, Y.~Lu, Y.~Lin, X.~Cong, X.~Tang, B.~Qian,
+et~al. {ToolLLM}: Facilitating large language models to master 16000+ real-world {APIs}. In \emph{ICLR}, 2024.
+\bibitem[Hu et~al.(2022)]{lora} E.~J.~Hu, Y.~Shen, P.~Wallis, Z.~Allen-Zhu, Y.~Li, S.~Wang, L.~Wang, and W.~Chen. {LoRA}:
+Low-rank adaptation of large language models. In \emph{ICLR}, 2022.
+\bibitem[Yang et~al.(2024)]{qwen2} A.~Yang, B.~Yang, B.~Hui, B.~Zheng, B.~Yu, C.~Zhou, C.~Li, C.~Li, D.~Liu, F.~Huang,
+et~al. Qwen2 technical report. \emph{arXiv:2407.10671}, 2024.
+\bibitem[Kwon et~al.(2023)]{vllm} W.~Kwon, Z.~Li, S.~Zhuang, Y.~Sheng, L.~Zheng, C.~H.~Yu, J.~Gonzalez, H.~Zhang, and
+I.~Stoica. Efficient memory management for large language model serving with {PagedAttention}. In \emph{SOSP}, 2023.
+\end{thebibliography}}
+
+%======================================================================
+\newpage
+\appendix
+\section{Additional results}
+
+\begin{table}[h]
+\caption{Student minus teacher (points) for every size, with paired bootstrap 95\% intervals in brackets. Bold: the
+interval excludes zero (the student is significantly below the teacher). 0, 30k and 94k are single runs.}
+\label{tab:ci}
+\centering
+\resizebox{\linewidth}{!}{\GapCITable}
+\end{table}
+
+\begin{table}[h]
+\caption{Hard-mix ablation: accuracy (\%) at the same size with the natural mix (1.9\% irrelevance) and the hard mix
+(10\% irrelevance, 60\% parallel types). Mean\,$\pm$\,s.d.\ over 3 seeds.}
+\label{tab:hard}
+\centering\small
+\input{../results/hard_table.tex}
+\end{table}
+
+\paragraph{Reproducibility.} Code, per-run BFCL scores, logs and the scripts that produce every figure and table are in
+the project repository (README lists the order of scripts). Teacher labels and training files are not redistributed
+because they are derived from the OpenAI API; \texttt{code/prepare\_data.py}, \texttt{code/teacher\_label.py} and
+\texttt{code/make\_train.py} regenerate them from the public dataset. Data seed 6180; training seeds 0--2; bootstrap seed
+6180 with 10,000 resamples.
+
+\end{document}

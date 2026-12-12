@@ -1,0 +1,203 @@
+{
+ "sizes": [
+  0,
+  500,
+  1000,
+  2500,
+  5000,
+  10000,
+  30000,
+  94000
+ ],
+ "size_labels": [
+  "0",
+  "0.5k",
+  "1k",
+  "2.5k",
+  "5k",
+  "10k",
+  "30k",
+  "94k"
+ ],
+ "curves": {
+  "simple_python": {
+   "label": "Simple",
+   "teacher": 88.2,
+   "fewshot": 70.2,
+   "mean": [
+    85.2,
+    79.6,
+    81.8,
+    85.3,
+    83.0,
+    83.7,
+    84.2,
+    83.2
+   ],
+   "sd": [
+    0.0,
+    1.6,
+    0.5,
+    0.6,
+    1.2,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "multiple": {
+   "label": "Multiple",
+   "teacher": 88.0,
+   "fewshot": 85.5,
+   "mean": [
+    82.5,
+    81.3,
+    84.3,
+    86.0,
+    85.2,
+    87.8,
+    88.5,
+    86.0
+   ],
+   "sd": [
+    0.0,
+    1.4,
+    1.5,
+    0.5,
+    1.8,
+    0.3,
+    0.0,
+    0.0
+   ]
+  },
+  "parallel": {
+   "label": "Parallel",
+   "teacher": 88.0,
+   "fewshot": 76.0,
+   "mean": [
+    64.0,
+    69.7,
+    70.2,
+    73.7,
+    72.7,
+    73.8,
+    77.0,
+    79.0
+   ],
+   "sd": [
+    0.0,
+    1.3,
+    1.3,
+    1.0,
+    0.8,
+    0.8,
+    0.0,
+    0.0
+   ]
+  },
+  "parallel_multiple": {
+   "label": "Parallel multiple",
+   "teacher": 79.0,
+   "fewshot": 71.5,
+   "mean": [
+    70.0,
+    68.0,
+    71.3,
+    69.8,
+    72.0,
+    77.0,
+    79.0,
+    80.0
+   ],
+   "sd": [
+    0.0,
+    1.5,
+    1.5,
+    2.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0
+   ]
+  },
+  "irrelevance": {
+   "label": "Irrelevance",
+   "teacher": 83.3,
+   "fewshot": 65.4,
+   "mean": [
+    70.0,
+    67.4,
+    58.3,
+    62.4,
+    63.2,
+    65.6,
+    68.8,
+    72.1
+   ],
+   "sd": [
+    0.0,
+    7.3,
+    2.3,
+    5.2,
+    3.6,
+    2.1,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "parallel_errors": {
+  "Untrained": {
+   "wrong # of calls": 24.0,
+   "wrong arguments": 10.5,
+   "other": 1.5
+  },
+  "2.5k trained": {
+   "wrong # of calls": 6.7,
+   "wrong arguments": 19.3,
+   "other": 0.3
+  },
+  "Teacher": {
+   "wrong # of calls": 1.5,
+   "wrong arguments": 10.5,
+   "other": 0.0
+  }
+ },
+ "upsample": {
+  "labels": [
+   "Untrained",
+   "2.5k normal",
+   "2.5k hard mix",
+   "5k normal",
+   "5k hard mix",
+   "94k normal"
+  ],
+  "values": [
+   70.0,
+   62.4,
+   72.9,
+   63.2,
+   73.8,
+   72.1
+  ]
+ },
+ "numbers": {
+  "MidSize": "2.5k",
+  "BigSize": "94k",
+  "NSeedsMid": "3",
+  "GapSimpleMid": "2.9",
+  "GapMultipleMid": "2.0",
+  "GapParallelBase": "24",
+  "GapParallelMid": "14",
+  "GapParMultMid": "9",
+  "IrrBase": "70",
+  "IrrMid": "62",
+  "IrrTeacher": "83",
+  "TeacherIrrAgree": "49",
+  "TeacherIrrWrong": "51",
+  "TeacherOtherAgree": "96",
+  "NLabels": "96,502",
+  "NStudentRuns": "23"
+ },
+ "n_student_runs": 23
+}

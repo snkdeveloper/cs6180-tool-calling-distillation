@@ -1,0 +1,170 @@
+✓ Initialized. View run at 
+https://modal.com/apps/kazumasatou309/main/ap-0FqTf5xoAuRsgD4DY0aYcu
+✓ Created objects.
+├── ✓ Uploaded /Users/sachetkanchugar/genai/FinalProject/code/modal_app.py
+├── ✓ Uploaded /Users/sachetkanchugar/genai/FinalProject/code
+├── ✓ Created Function train.
+├── ✓ Created Function evaluate.
+└── ✓ Created Function fetch_scores.
+Generating results for ['Qwen/Qwen2.5-1.5B-Instruct-FC']
+Running full test cases for categories: ['irrelevance', 'multiple', 'parallel', 'parallel_multiple', 'simple_python'].
+Max context length: 32768
+INFO 12-02 05:19:13 [__init__.py:239] Automatically detected platform cuda.
+INFO 12-02 05:19:19 [api_server.py:1043] vLLM API server version 0.8.5
+INFO 12-02 05:19:19 [api_server.py:1044] args: Namespace(subparser='serve', model_tag='/vol/runs/s2500_seed2/merged', config='', host=None, port=1053, uvicorn_log_level='info', disable_uvicorn_access_log=False, allow_credentials=False, allowed_origins=['*'], allowed_methods=['*'], allowed_headers=['*'], api_key=None, lora_modules=None, prompt_adapters=None, chat_template=None, chat_template_content_format='auto', response_role='assistant', ssl_keyfile=None, ssl_certfile=None, ssl_ca_certs=None, enable_ssl_refresh=False, ssl_cert_reqs=0, root_path=None, middleware=[], return_tokens_as_token_ids=False, disable_frontend_multiprocessing=False, enable_request_id_headers=False, enable_auto_tool_choice=False, tool_call_parser=None, tool_parser_plugin='', model='/vol/runs/s2500_seed2/merged', task='auto', tokenizer=None, hf_config_path=None, skip_tokenizer_init=False, revision=None, code_revision=None, tokenizer_revision=None, tokenizer_mode='auto', trust_remote_code=True, allowed_local_media_path=None, load_format='auto', download_dir=None, model_loader_extra_config={}, use_tqdm_on_load=True, config_format=<ConfigFormat.AUTO: 'auto'>, dtype='bfloat16', max_model_len=None, guided_decoding_backend='auto', reasoning_parser=None, logits_processor_pattern=None, model_impl='auto', distributed_executor_backend=None, pipeline_parallel_size=1, tensor_parallel_size=1, data_parallel_size=1, enable_expert_parallel=False, max_parallel_loading_workers=None, ray_workers_use_nsight=False, disable_custom_all_reduce=False, block_size=None, gpu_memory_utilization=0.9, swap_space=4, kv_cache_dtype='auto', num_gpu_blocks_override=None, enable_prefix_caching=None, prefix_caching_hash_algo='builtin', cpu_offload_gb=0, calculate_kv_scales=False, disable_sliding_window=False, use_v2_block_manager=True, seed=None, max_logprobs=20, disable_log_stats=False, quantization=None, rope_scaling=None, rope_theta=None, hf_token=None, hf_overrides=None, enforce_eager=False, max_seq_len_to_capture=8192, tokenizer_pool_size=0, tokenizer_pool_type='ray', tokenizer_pool_extra_config={}, limit_mm_per_prompt={}, mm_processor_kwargs=None, disable_mm_preprocessor_cache=False, enable_lora=None, enable_lora_bias=False, max_loras=1, max_lora_rank=16, lora_extra_vocab_size=256, lora_dtype='auto', long_lora_scaling_factors=None, max_cpu_loras=None, fully_sharded_loras=False, enable_prompt_adapter=None, max_prompt_adapters=1, max_prompt_adapter_token=0, device='auto', speculative_config=None, ignore_patterns=[], served_model_name=None, qlora_adapter_name_or_path=None, show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, disable_async_output_proc=False, max_num_batched_tokens=None, max_num_seqs=None, max_num_partial_prefills=1, max_long_partial_prefills=1, long_prefill_token_threshold=0, num_lookahead_slots=0, scheduler_delay_factor=0.0, preemption_mode=None, num_scheduler_steps=1, multi_step_stream_outputs=True, scheduling_policy='fcfs', enable_chunked_prefill=None, disable_chunked_mm_input=False, scheduler_cls='vllm.core.scheduler.Scheduler', override_neuron_config=None, override_pooler_config=None, compilation_config=None, kv_transfer_config=None, worker_cls='auto', worker_extension_cls='', generation_config='auto', override_generation_config=None, enable_sleep_mode=False, additional_config=None, enable_reasoning=False, disable_cascade_attn=False, disable_log_requests=False, max_log_len=None, disable_fastapi_docs=False, enable_prompt_tokens_details=False, enable_server_load_tracking=False, dispatch_function=<function ServeSubcommand.cmd at 0x2b63eb598860>)
+INFO 12-02 05:19:31 [config.py:717] This model supports multiple tasks: {'reward', 'classify', 'generate', 'score', 'embed'}. Defaulting to 'generate'.
+INFO 12-02 05:19:31 [config.py:2003] Chunked prefill is enabled with max_num_batched_tokens=2048.
+INFO 12-02 05:19:39 [__init__.py:239] Automatically detected platform cuda.
+INFO 12-02 05:19:43 [core.py:58] Initializing a V1 LLM engine (v0.8.5) with config: model='/vol/runs/s2500_seed2/merged', speculative_config=None, tokenizer='/vol/runs/s2500_seed2/merged', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto,  device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='auto', reasoning_backend=None), observability_config=ObservabilityConfig(show_hidden_metrics=False, otlp_traces_endpoint=None, collect_model_forward_time=False, collect_model_execute_time=False), seed=None, served_model_name=/vol/runs/s2500_seed2/merged, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=True, chunked_prefill_enabled=True, use_async_output_proc=True, disable_mm_preprocessor_cache=False, mm_processor_kwargs=None, pooler_config=None, compilation_config={"level":3,"custom_ops":["none"],"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output"],"use_inductor":true,"compile_sizes":[],"use_cudagraph":true,"cudagraph_num_of_warmups":1,"cudagraph_capture_sizes":[512,504,496,488,480,472,464,456,448,440,432,424,416,408,400,392,384,376,368,360,352,344,336,328,320,312,304,296,288,280,272,264,256,248,240,232,224,216,208,200,192,184,176,168,160,152,144,136,128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"max_capture_size":512}
+WARNING 12-02 05:19:44 [utils.py:2522] Methods determine_num_available_blocks,device_config,get_cache_block_size_bytes,initialize_cache not implemented in <vllm.v1.worker.gpu_worker.Worker object at 0x2acb4e045280>
+INFO 12-02 05:19:45 [parallel_state.py:1004] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0
+INFO 12-02 05:19:45 [cuda.py:221] Using Flash Attention backend on V1 engine.
+WARNING 12-02 05:19:45 [topk_topp_sampler.py:69] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+INFO 12-02 05:19:45 [gpu_model_runner.py:1329] Starting to load model /vol/runs/s2500_seed2/merged...
+
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:03<00:00,  3.78s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:03<00:00,  3.78s/it]
+
+INFO 12-02 05:19:49 [loader.py:458] Loading weights took 3.89 seconds
+INFO 12-02 05:19:49 [gpu_model_runner.py:1347] Model loading took 2.8833 GiB and 4.201411 seconds
+INFO 12-02 05:19:58 [backends.py:420] Using cache directory: /root/.cache/vllm/torch_compile_cache/dcb37715fa/rank_0_0 for vLLM's torch.compile
+INFO 12-02 05:19:58 [backends.py:430] Dynamo bytecode transform time: 9.08 s
+INFO 12-02 05:20:02 [backends.py:136] Cache the graph of shape None for later use
+INFO 12-02 05:20:38 [backends.py:148] Compiling a graph for general shape takes 38.61 s
+INFO 12-02 05:20:51 [monitor.py:33] torch.compile takes 47.69 s in total
+INFO 12-02 05:20:52 [kv_cache_utils.py:634] GPU KV cache size: 1,151,712 tokens
+INFO 12-02 05:20:52 [kv_cache_utils.py:637] Maximum concurrency for 32,768 tokens per request: 35.15x
+INFO 12-02 05:21:25 [gpu_model_runner.py:1686] Graph capturing finished in 33 secs, took 0.42 GiB
+INFO 12-02 05:21:25 [core.py:159] init engine (profile, create kv cache, warmup model) took 95.89 seconds
+INFO 12-02 05:21:25 [core_client.py:439] Core engine process 0 ready.
+WARNING 12-02 05:21:25 [config.py:1239] Default sampling parameters have been overridden by the model's Hugging Face generation config recommended from the model creator. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+INFO 12-02 05:21:25 [serving_chat.py:118] Using default chat sampling params from model: {'repetition_penalty': 1.1, 'temperature': 0.7, 'top_k': 20, 'top_p': 0.8}
+INFO 12-02 05:21:25 [serving_completion.py:61] Using default completion sampling params from model: {'repetition_penalty': 1.1, 'temperature': 0.7, 'top_k': 20, 'top_p': 0.8}
+INFO 12-02 05:21:25 [api_server.py:1090] Starting vLLM API server on http://0.0.0.0:1053
+INFO 12-02 05:21:25 [launcher.py:28] Available routes are:
+INFO 12-02 05:21:25 [launcher.py:36] Route: /openapi.json, Methods: GET, HEAD
+INFO 12-02 05:21:25 [launcher.py:36] Route: /docs, Methods: GET, HEAD
+INFO 12-02 05:21:25 [launcher.py:36] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+INFO 12-02 05:21:25 [launcher.py:36] Route: /redoc, Methods: GET, HEAD
+INFO 12-02 05:21:25 [launcher.py:36] Route: /metrics, Methods: GET
+INFO:     Started server process [8]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:23720 - "GET /v1/models HTTP/1.1" 200 OK
+server is ready!
+
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:   0%|          | 0/1240 [00:00<?, ?it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:   0%|          | 1/1240 [00:00<12:44,  1.62it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:   0%|          | 4/1240 [00:00<04:14,  4.86it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:   2%|▏         | 21/1240 [00:01<00:57, 21.08it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:   3%|▎         | 43/1240 [00:01<00:32, 37.18it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:   4%|▍         | 54/1240 [00:01<00:29, 39.77it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:   6%|▌         | 70/1240 [00:01<00:25, 45.59it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:   7%|▋         | 83/1240 [00:01<00:24, 47.34it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:   8%|▊         | 95/1240 [00:02<00:23, 48.98it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:   9%|▊         | 107/1240 [00:02<00:23, 48.50it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  10%|▉         | 118/1240 [00:02<00:23, 48.61it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  11%|█         | 135/1240 [00:02<00:21, 51.41it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  12%|█▏        | 147/1240 [00:03<00:21, 50.98it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  13%|█▎        | 159/1240 [00:03<00:21, 49.48it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  14%|█▎        | 170/1240 [00:03<00:22, 48.24it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  15%|█▍        | 184/1240 [00:03<00:21, 49.05it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  16%|█▌        | 195/1240 [00:04<00:21, 48.43it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  17%|█▋        | 208/1240 [00:04<00:20, 49.47it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  18%|█▊        | 220/1240 [00:04<00:20, 50.26it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  19%|█▉        | 233/1240 [00:04<00:19, 50.61it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  20%|█▉        | 244/1240 [00:05<00:19, 50.96it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  21%|██        | 260/1240 [00:05<00:18, 52.73it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  22%|██▏       | 274/1240 [00:05<00:17, 54.27it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  23%|██▎       | 286/1240 [00:05<00:17, 54.05it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  24%|██▍       | 298/1240 [00:06<00:17, 54.20it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  25%|██▌       | 314/1240 [00:06<00:16, 56.31it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  26%|██▋       | 326/1240 [00:06<00:16, 54.06it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  27%|██▋       | 338/1240 [00:06<00:16, 53.80it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  29%|██▉       | 358/1240 [00:06<00:15, 57.47it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  31%|███       | 383/1240 [00:07<00:13, 62.83it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  32%|███▏      | 399/1240 [00:07<00:13, 64.34it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  33%|███▎      | 413/1240 [00:07<00:12, 63.66it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  34%|███▍      | 427/1240 [00:08<00:14, 55.69it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  36%|███▌      | 442/1240 [00:08<00:14, 55.91it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  37%|███▋      | 457/1240 [00:08<00:13, 57.19it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  38%|███▊      | 470/1240 [00:08<00:13, 57.36it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  39%|███▉      | 484/1240 [00:09<00:13, 57.34it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  40%|████      | 497/1240 [00:09<00:13, 54.94it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  41%|████      | 509/1240 [00:09<00:13, 53.70it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  42%|████▏     | 521/1240 [00:09<00:13, 54.11it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  43%|████▎     | 533/1240 [00:10<00:13, 51.21it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  44%|████▍     | 544/1240 [00:10<00:13, 50.60it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  45%|████▍     | 555/1240 [00:10<00:13, 50.57it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  46%|████▌     | 566/1240 [00:11<00:13, 49.69it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  47%|████▋     | 577/1240 [00:11<00:13, 48.59it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  47%|████▋     | 588/1240 [00:11<00:13, 47.95it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  48%|████▊     | 599/1240 [00:11<00:13, 47.94it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  49%|████▉     | 611/1240 [00:12<00:12, 48.55it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  50%|█████     | 622/1240 [00:12<00:12, 48.18it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  51%|█████     | 633/1240 [00:12<00:12, 48.66it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  52%|█████▏    | 644/1240 [00:12<00:12, 47.50it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  53%|█████▎    | 654/1240 [00:12<00:12, 47.16it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  54%|█████▎    | 666/1240 [00:13<00:12, 47.13it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  55%|█████▍    | 676/1240 [00:13<00:12, 45.27it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  55%|█████▌    | 686/1240 [00:13<00:12, 44.51it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  56%|█████▌    | 696/1240 [00:14<00:12, 43.10it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  57%|█████▋    | 705/1240 [00:14<00:13, 40.90it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  58%|█████▊    | 714/1240 [00:14<00:13, 38.31it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  58%|█████▊    | 723/1240 [00:15<00:13, 38.46it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  59%|█████▉    | 732/1240 [00:15<00:13, 37.60it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  60%|█████▉    | 740/1240 [00:15<00:13, 37.74it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  60%|██████    | 749/1240 [00:15<00:12, 38.15it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  61%|██████    | 758/1240 [00:16<00:12, 38.52it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  62%|██████▏   | 771/1240 [00:16<00:11, 40.38it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  64%|██████▍   | 791/1240 [00:16<00:10, 44.82it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  65%|██████▍   | 801/1240 [00:16<00:09, 44.63it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  66%|██████▌   | 816/1240 [00:16<00:09, 46.95it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  67%|██████▋   | 835/1240 [00:17<00:07, 50.83it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  69%|██████▉   | 854/1240 [00:17<00:07, 54.43it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  70%|███████   | 872/1240 [00:17<00:06, 57.34it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  72%|███████▏  | 892/1240 [00:17<00:05, 60.58it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  74%|███████▍  | 915/1240 [00:17<00:05, 64.80it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  75%|███████▌  | 934/1240 [00:18<00:04, 66.52it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  77%|███████▋  | 952/1240 [00:18<00:04, 68.42it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  78%|███████▊  | 972/1240 [00:18<00:03, 70.86it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  81%|████████  | 1001/1240 [00:18<00:03, 76.63it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  83%|████████▎ | 1031/1240 [00:19<00:02, 83.09it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  85%|████████▍ | 1049/1240 [00:19<00:02, 82.64it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  87%|████████▋ | 1076/1240 [00:19<00:01, 87.00it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  89%|████████▉ | 1101/1240 [00:19<00:01, 89.82it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  91%|█████████ | 1125/1240 [00:19<00:01, 92.31it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  92%|█████████▏| 1144/1240 [00:20<00:01, 92.54it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  95%|█████████▌| 1184/1240 [00:20<00:00, 102.42it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC:  99%|█████████▊| 1223/1240 [00:20<00:00, 110.99it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC: 100%|█████████▉| 1239/1240 [00:40<00:00, 110.99it/s]
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC: 100%|██████████| 1240/1240 [00:41<00:00, 10.16it/s] 
+[1AGenerating results for Qwen/Qwen2.5-1.5B-Instruct-FC: 100%|██████████| 1240/1240 [00:41<00:00, 29.97it/s]
+server log tracking thread stopped successfully.server log tracking thread stopped successfully.
+
+Process terminated successfully.
+
+🦍 Model: Qwen_Qwen2.5-1.5B-Instruct-FC
+🔍 Running test: irrelevance
+✅ Test completed: irrelevance. 🎯 Accuracy: 57.08%
+🔍 Running test: multiple
+✅ Test completed: multiple. 🎯 Accuracy: 86.50%
+🔍 Running test: parallel_multiple
+✅ Test completed: parallel_multiple. 🎯 Accuracy: 71.00%
+🔍 Running test: parallel
+✅ Test completed: parallel. 🎯 Accuracy: 74.00%
+🔍 Running test: simple_python
+✅ Test completed: simple_python. 🎯 Accuracy: 85.00%
+[1ANumber of models evaluated:   0%|          | 0/1 [00:00<?, ?it/s]
+[1ANumber of models evaluated: 100%|██████████| 1/1 [00:00<00:00,  6.84it/s]
+[1ANumber of models evaluated: 100%|██████████| 1/1 [00:00<00:00,  6.83it/s]
+📈 Aggregating data to generate leaderboard score table...
+🏁 Evaluation completed. See /vol/bfcl/s2500_seed2/score/data_overall.csv for overall evaluation results on BFCL V4.
+See /vol/bfcl/s2500_seed2/score/data_live.csv, /vol/bfcl/s2500_seed2/score/data_non_live.csv, /vol/bfcl/s2500_seed2/score/data_multi_turn.csv, /vol/bfcl/s2500_seed2/score/data_agentic.csv and /vol/bfcl/s2500_seed2/score/data_format_sensitivity.csv for detailed evaluation results on each sub-section categories respectively.
+{'irrelevance': 0.5708333333333333, 'multiple': 0.865, 'parallel_multiple': 0.71, 'parallel': 0.74, 'simple_python': 0.85}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/kazumasatou309/main/ap-0FqTf5xoAuRsgD4DY0aYcu

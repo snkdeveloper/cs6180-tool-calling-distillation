@@ -1,0 +1,8 @@
+category,n,kept,no_call,dropped,dropped_pct
+irrelevance,1847,1770,897,77,4.17
+multiple,29568,29155,1032,413,1.4
+parallel,13953,13635,201,318,2.28
+parallel_multiple,19367,19126,24,241,1.24
+parallel_same_tool,18761,18080,585,681,3.63
+simple,13006,12826,447,180,1.38
+all,96502,94592,3186,1910,1.98

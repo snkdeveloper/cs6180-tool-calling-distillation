@@ -1,0 +1,54 @@
+time,kind,name,gpu,seconds,est_usd,extra
+2026-12-01 20:30,eval,base,A100-40GB,197,0.115,
+2026-12-01 20:34,train,s500_seed0,A100-40GB,177,0.104,n=500 loss=0.0306 truncated=0
+2026-12-01 20:34,eval,fewshot3,A100-40GB,215,0.125,
+2026-12-01 20:38,eval,s500_seed0,A100-40GB,187,0.109,
+2026-12-01 20:43,train,s2500_seed0,A100-40GB,715,0.417,n=2500 loss=0.0259 truncated=1
+2026-12-01 20:49,eval,s2500_seed0,A100-40GB,198,0.115,
+2026-12-01 21:00,train,s500_seed0,A100-40GB,115,0.067,n=500 loss=0.0418 truncated=0
+2026-12-01 21:04,eval,s500_seed0,A100-40GB,186,0.108,
+2026-12-01 21:06,train,s500_seed1,A100-40GB,113,0.066,n=500 loss=0.0411 truncated=0
+2026-12-01 21:07,train,s500_seed2,A100-40GB,116,0.067,n=500 loss=0.0428 truncated=0
+2026-12-01 21:08,train,s1000_seed2,A100-40GB,206,0.12,n=1000 loss=0.0425 truncated=1
+2026-12-01 21:08,train,s1000_seed1,A100-40GB,204,0.119,n=1000 loss=0.0411 truncated=1
+2026-12-01 21:08,train,s1000_seed0,A100-40GB,209,0.122,n=1000 loss=0.0400 truncated=1
+2026-12-01 21:10,eval,s500_seed2,A100-40GB,179,0.104,
+2026-12-01 21:10,eval,s500_seed1,A100-40GB,210,0.122,
+2026-12-01 21:12,eval,s1000_seed2,A100-40GB,180,0.105,
+2026-12-01 21:12,eval,s1000_seed1,A100-40GB,185,0.108,
+2026-12-01 21:13,eval,s1000_seed0,A100-40GB,202,0.118,
+2026-12-01 21:13,train,s2500_seed0,A100-40GB,501,0.292,n=2500 loss=0.0343 truncated=1
+2026-12-01 21:13,train,s2500_seed2,A100-40GB,532,0.31,n=2500 loss=0.0341 truncated=1
+2026-12-01 21:14,train,s2500_seed1,A100-40GB,541,0.315,n=2500 loss=0.0349 truncated=1
+2026-12-01 21:16,eval,s2500_seed0,A100-40GB,191,0.112,
+2026-12-01 21:17,eval,s2500_seed1,A100-40GB,182,0.106,
+2026-12-01 21:22,eval,s2500_seed2,A100-40GB,204,0.119,
+2026-12-01 21:22,eval,s2500_seed0,A100-40GB,241,0.141,
+2026-12-01 22:15,train,h2500_seed1,A100-40GB,522,0.304,n=2500 loss=0.0530 truncated=1
+2026-12-01 22:15,train,h2500_seed2,A100-40GB,536,0.312,n=2500 loss=0.0528 truncated=1
+2026-12-01 22:15,train,h2500_seed0,A100-40GB,549,0.32,n=2500 loss=0.0529 truncated=1
+2026-12-01 22:18,eval,h2500_seed1,A100-40GB,183,0.107,
+2026-12-01 22:20,eval,h2500_seed2,A100-40GB,173,0.101,
+2026-12-01 22:20,eval,h2500_seed0,A100-40GB,186,0.109,
+2026-12-01 22:23,train,s5000_seed2,A100-40GB,994,0.58,n=5000 loss=0.0331 truncated=1
+2026-12-01 22:24,train,s5000_seed0,A100-40GB,1067,0.622,n=5000 loss=0.0334 truncated=1
+2026-12-01 22:24,train,s5000_seed1,A100-40GB,1080,0.63,n=5000 loss=0.0326 truncated=1
+2026-12-01 22:26,eval,s5000_seed2,A100-40GB,186,0.109,
+2026-12-01 22:27,eval,s5000_seed1,A100-40GB,181,0.106,
+2026-12-01 22:28,eval,s5000_seed0,A100-40GB,278,0.162,
+2026-12-01 22:39,train,s10000_seed2,A100-40GB,1971,1.15,n=10000 loss=0.0326 truncated=2
+2026-12-01 22:42,eval,s10000_seed2,A100-40GB,182,0.106,
+2026-12-01 22:53,train,s10000_seed1,A100-40GB,2814,1.642,n=10000 loss=0.0331 truncated=2
+2026-12-01 22:55,train,s10000_seed0,A100-40GB,2894,1.688,n=10000 loss=0.0324 truncated=2
+2026-12-01 22:56,eval,s10000_seed1,A100-40GB,179,0.104,
+2026-12-01 22:58,eval,s10000_seed0,A100-40GB,184,0.107,
+2026-12-02 08:11,train,s30000_seed0,A100-40GB,5460,3.185,n=30000 loss=nan truncated=? detached est-time
+2026-12-02 08:11,eval,s30000_seed0,A100-40GB,0,0.0,detached
+2026-12-02 08:11,train,h5000_seed0,A100-40GB,960,0.56,n=5000 loss=nan truncated=? detached est-time
+2026-12-02 08:11,eval,h5000_seed0,A100-40GB,0,0.0,detached
+2026-12-02 08:11,train,h5000_seed1,A100-40GB,960,0.56,n=5000 loss=nan truncated=? detached est-time
+2026-12-02 08:11,eval,h5000_seed1,A100-40GB,0,0.0,detached
+2026-12-02 08:11,train,h5000_seed2,A100-40GB,960,0.56,n=5000 loss=nan truncated=? detached est-time
+2026-12-02 08:11,eval,h5000_seed2,A100-40GB,0,0.0,detached
+2026-12-03 16:52,train,s94000_seed0,A100-40GB,19148,11.17,n=94000 loss=0.0296 truncated=48 detached
+2026-12-03 16:52,eval,s94000_seed0,A100-40GB,188,0.11,detached

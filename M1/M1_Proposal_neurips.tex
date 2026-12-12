@@ -1,0 +1,115 @@
+\documentclass{article}
+\PassOptionsToPackage{numbers,compress}{natbib}
+\usepackage[preprint]{neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url,booktabs,tabularx,array,float,enumitem,microtype,xcolor,flafter}
+\definecolor{accent}{HTML}{1F5FA8}\definecolor{muted}{HTML}{5F6368}
+\makeatletter\renewcommand{\@noticestring}{CS6180 Generative AI, Fall 2026: Final Project Proposal (M1).}\makeatother
+
+\title{How Much Training Data Does a Small Language Model Need to Replace a Large Language Model at Tool Calling?}
+\author{Sachet Kanchugar\\
+  Northeastern University\\
+  \texttt{kanchugar.s@northeastern.edu}
+  \And
+  Ryan Rad\\
+  Northeastern University\\
+  \texttt{r.rad@northeastern.edu}}
+
+\begin{document}
+\maketitle
+
+\section{Introduction \& Motivation}
+LLM agents act through \emph{function calls}: given a user request and a schema for each available tool, the model
+must emit a call that names the right tool with valid arguments, or emit nothing when no tool applies. A wrong tool, a bad argument or a malformed reply
+cannot be executed, so the step fails. Most agents route every such call to a large, general-purpose model billed per token, although the calls are narrow
+and repetitive. Belcak et al.~\cite{belcak} argue that \emph{small language models} (SLMs, under about 10B parameters) are sufficient, better suited and cheaper for this work, and propose logging an
+agent's calls to the large model and fine-tuning an SLM on them. A position paper with no experiments, its
+one quantitative claim, that 10k--100k logged examples suffice, is a rule of thumb never measured for function
+calling. Prior work~\cite{apigen,xlam} shows that SLMs trained on large function-calling corpora can
+match much larger models on the Berkeley Function Calling Leaderboard (BFCL)~\cite{bfcl}, but reports only end-point
+accuracy, not how accuracy grows with training data. In practice, the answer tells a team how many logged calls to collect before a small model can take over,
+and which kinds of call to move first: for on-device assistants that must work offline and keep data private,
+for hospitals and banks whose requests cannot leave their own servers, and for high-volume support agents where
+per-call cost and latency add up.
+
+\section{Research Question \& Hypothesis}
+The large model is the \emph{teacher}, whose answers become the training examples for the small \emph{student}
+(\emph{distillation}).
+
+\textbf{Research question.} \emph{How many teacher-written examples does a 1.5-billion-parameter student need before it
+makes function calls as accurately as the teacher, and does that number depend on the kind of call?}
+
+\textbf{Kinds of call.} BFCL groups its test requests into five kinds
+(Table~\ref{tab:structures}; examples are mine).
+
+\begin{table}[t]\centering\scriptsize
+\caption{The five kinds of function call tested; the model must use only the tools needed.}\label{tab:structures}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}\toprule
+Kind & What the model must work out & Tools given & Request $\rightarrow$ correct reply\\\midrule
+Simple & The inputs for the one tool & weather & ``Weather in Boston?'' $\rightarrow$ \texttt{weather("Boston")}\\
+Multiple & Which tool fits (currency), then its inputs & weather, stocks, currency & ``100 USD in euros?'' $\rightarrow$ \texttt{currency(100, "USD", "EUR")}\\
+Parallel & Several calls to one tool & weather & ``Weather in Boston and Paris?'' $\rightarrow$ \texttt{weather("Boston")}, \texttt{weather("Paris")}\\
+Parallel multiple & Calls to different tools & weather, currency & ``Paris weather and 100 USD in euros'' $\rightarrow$ \texttt{weather("Paris")}, \texttt{currency(100, "USD", "EUR")}\\
+Irrelevance & No tool fits, so make no call & weather & ``Who wrote Hamlet?'' $\rightarrow$ no call\\
+\bottomrule\end{tabularx}\end{table}
+
+\textbf{Hypothesis.} I expect the student to match the teacher (within 2 percentage points of accuracy) on
+\emph{simple} calls, and to reply in the correct format, after far fewer than 10,000 examples, likely 1,000--2,500,
+because these mainly require learning one fixed reply format, which Belcak et al.\ argue is cheap to teach. On the two
+\emph{parallel} kinds, which require splitting one request into several correct calls, I expect the student to stay
+below the teacher at every training size tested. If so, the paper's number overstates the data needed for simple calls
+and understates the difficulty of complex ones.
+
+\section{Scope of the Project}
+\textbf{Will explore.} One experiment that changes a single factor: the number of training examples the student gets
+(0, 500, 1,000, 2,500, 5,000, 10,000, 30,000 and 100,000). Each larger set contains the smaller ones and the same share of every call type. The student model, LoRA hyperparameters, prompt template and test set are held fixed. Each size is trained with
+three random seeds, and 30k and 100k once, for compute (20 runs); results are mean $\pm$ s.d.\ across seeds, with paired
+bootstrap intervals against the teacher. Baselines: the teacher, the untrained student, and the student given 3
+in-prompt examples instead of training, which tests whether any data is needed at all. Accuracy is
+reported per call kind, and every failure is labeled as wrong format, wrong tool, wrong or missing argument, or wrong
+number of calls, to show \emph{where} the student falls short as data grows. Cost and latency per correct call are
+compared for teacher and student.
+
+
+\textbf{Teacher errors.} The teacher is not perfect, and its mistakes become training labels. Teacher replies are kept
+only if they pass a schema check (the tool exists, required arguments are present, types match), and the number
+discarded at each size is reported. The teacher's own BFCL score is the ceiling.
+
+\textbf{Will not address.} Switching between small and large models per request, multi-step conversations or full
+agents, actually running the tools, students above 3 billion parameters, more than 100k examples, and the model's
+internal workings.
+
+\section{Data \& Resources}
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Training requests:} \texttt{apigen-function-calling}~\cite{argilla}, 109,402 public requests with tool
+descriptions (\mbox{CC-BY-4.0}): xLAM-60k~\cite{apigen} plus 49,402 Synth-APIGen requests built with the same APIGen recipe.
+Rows with no tools or missing required information are dropped ($\approx$105k left), call types are sampled at fixed
+shares, and near-copies of BFCL test requests are removed.
+\item \textbf{Test set:} the five non-live categories of BFCL~\cite{bfcl} (Apache-2.0), scored with the official
+AST-based checker (tool name, arguments, values and types).
+\item \textbf{Models:} student Qwen2.5-1.5B-Instruct~\cite{qwen2}, an open-weight model with a native tool-call
+template. Teacher \texttt{gpt-4o-mini} via OpenRouter (\$0.15 / \$0.60 per million input / output tokens); labeling
+100k requests costs roughly \$10--17.
+\item \textbf{Training and compute:} LoRA~\cite{lora} (frozen base model, trainable low-rank adapters) in bf16 on an
+NVIDIA A100 rented per second through Modal, a serverless GPU service, so every run uses the same GPU
+and precision (estimated $\sim$\$20 in total). The 100k run is checkpointed.
+\end{itemize}
+
+{\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{belcak} P.~Belcak et al.
+Small Language Models are the Future of Agentic AI. arXiv:2506.02153, 2025.
+\bibitem{bfcl} S.~G.~Patil et al. The Berkeley
+Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models. ICML, 2025.
+\bibitem{apigen} Z.~Liu et al. APIGen: Automated Pipeline for Generating Verifiable and Diverse
+Function-Calling Datasets. arXiv:2406.18518, 2024.
+\bibitem{xlam} J.~Zhang et al. xLAM: A Family of Large Action Models to Empower AI Agent Systems.
+arXiv:2409.03215, 2024.
+\bibitem{lora} E.~J.~Hu et al. LoRA: Low-Rank
+Adaptation of Large Language Models. ICLR, 2022.
+\bibitem{qwen2} A.~Yang et al. Qwen2 Technical Report. arXiv:2407.10671, 2024.
+\bibitem{argilla} Argilla. apigen-function-calling (dataset: xLAM-60k + Synth-APIGen-v0.1). Hugging Face, 2024.
+\end{thebibliography}}
+\end{document}

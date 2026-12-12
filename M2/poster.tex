@@ -1,0 +1,245 @@
+% CS6180 M2 poster (visual layout): 40 x 27 in landscape. Build + export: ./export_png.sh
+\documentclass[25pt, margin=0mm, innermargin=18mm, colspace=16mm, subcolspace=0mm,
+  blockverticalspace=7mm]{tikzposter}
+\geometry{paperwidth=40in, paperheight=27in}
+\makeatletter % recompute tikzposter's drawing area for the custom page size
+\setlength{\TP@visibletextwidth}{\textwidth-2\TP@innermargin}
+\setlength{\TP@visibletextheight}{\textheight-2\TP@innermargin}
+\makeatother
+\tikzposterlatexaffectionproofoff
+\renewcommand{\LARGE}{\fontsize{52}{62}\selectfont} % block titles: guide asks 48-60 pt subheadings
+\usepackage{fontspec}
+\setmainfont{Helvetica Neue}
+\setmonofont{Menlo}[Scale=0.85]
+\usepackage{booktabs,array,graphicx,amssymb,fontawesome5,enumitem}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\input{../results/poster_numbers.tex}
+
+\definecolor{nured}{HTML}{C8102E}\definecolor{ink}{HTML}{1A1A1A}\definecolor{muted}{HTML}{5F6368}
+\definecolor{paper}{HTML}{F5F5F5}\definecolor{line}{HTML}{BDBDBD}\definecolor{okgreen}{HTML}{006C10}
+\definecolor{cSimple}{HTML}{257DE0}\definecolor{cMultiple}{HTML}{F47230}\definecolor{cParallel}{HTML}{00B894}
+\definecolor{cParMult}{HTML}{F2A600}\definecolor{cIrr}{HTML}{EE7FAC}
+\definecolorstyle{nu}{\definecolor{colorOne}{named}{nured}\definecolor{colorTwo}{named}{ink}
+  \definecolor{colorThree}{named}{white}}{
+  \colorlet{backgroundcolor}{white}\colorlet{framecolor}{white}
+  \colorlet{titlefgcolor}{white}\colorlet{titlebgcolor}{nured}
+  \colorlet{blocktitlebgcolor}{ink}\colorlet{blocktitlefgcolor}{white}
+  \colorlet{blockbodybgcolor}{paper}\colorlet{blockbodyfgcolor}{ink}
+  \colorlet{innerblocktitlebgcolor}{white}\colorlet{innerblocktitlefgcolor}{nured}
+  \colorlet{innerblockbodybgcolor}{white}\colorlet{innerblockbodyfgcolor}{ink}
+  \colorlet{notefgcolor}{ink}\colorlet{notebgcolor}{white}\colorlet{noteframecolor}{nured}}
+\usecolorstyle{nu}
+\usetitlestyle{Filled}
+\defineblockstyle{NUBlock}{titlewidthscale=1, bodywidthscale=1, titleleft, titleoffsetx=0pt,
+  titleoffsety=0pt, bodyoffsetx=0mm, bodyoffsety=0mm, bodyverticalshift=0mm, roundedcorners=0,
+  linewidth=0mm, titleinnersep=4mm, bodyinnersep=7mm}{
+  \draw[draw=none, fill=blockbodybgcolor] (blockbody.south west) rectangle (blockbody.north east);
+  \ifBlockHasTitle
+    \draw[draw=none, fill=blocktitlebgcolor] (blocktitle.south west) rectangle (blocktitle.north east);
+    \fill[nured] (blocktitle.south west) rectangle ([xshift=14mm]blocktitle.north west);
+  \fi}
+\useblockstyle{NUBlock}
+\settitle{%
+  \begin{minipage}[c]{0.80\linewidth}\raggedright\color{white}
+  {\fontsize{78}{90}\selectfont\bfseries How Much Training Data Does a Small Language Model Need
+   to Replace a Large Language Model at Tool Calling?\par}\vspace{6mm}
+  {\fontsize{40}{48}\selectfont\textbf{Team 19 \enspace\textbar\enspace Sachet Kanchugar} \enspace\textbar\enspace Khoury College of Computer Sciences,
+   Northeastern University\par}
+  \vspace{2mm}
+  {\fontsize{30}{36}\selectfont CS6180 Generative AI, Fall 2026 \enspace\textbar\enspace individual project: all work by Sachet Kanchugar
+   \enspace\textbar\enspace \texttt{\fontsize{29}{36}\selectfont kanchugar.s@northeastern.edu}\par}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.19\linewidth}\raggedleft
+  \includegraphics[width=2.6in]{assets/NU_seal_on_white.png}
+  \end{minipage}}
+
+\newcommand{\term}[1]{\textbf{\color{nured}#1}}
+\newcommand{\capt}[1]{{\fontsize{22}{27}\selectfont\color{muted}#1\par}}
+\newcommand{\icon}[2][ink]{\color{#1}\fontsize{#2}{#2}\selectfont}
+\newcommand{\chip}[2]{\tikz[baseline=-0.7ex]\node[draw=#1, line width=1.2mm, fill=#1!12, rounded corners=6mm,
+  inner xsep=4mm, inner ysep=3mm, font=\fontsize{21}{25}\selectfont\ttfamily]{#2};}
+\newcommand{\nochip}[1]{\tikz[baseline=-0.7ex]\node[draw=line, line width=1.2mm, fill=white, rounded corners=6mm,
+  inner xsep=6mm, inner ysep=3mm, font=\fontsize{22}{26}\selectfont\ttfamily, text=muted]{#1};}
+\newcommand{\stat}[2]{\begin{tikzpicture}\node[fill=white, draw=line, line width=0.8mm, rounded corners=4mm,
+  text width=2.85in, minimum height=2.15in, align=center, inner sep=4mm]{{\fontsize{50}{56}\selectfont\bfseries\color{nured}#1}\\[2mm]
+  {\fontsize{21}{25}\selectfont #2}};\end{tikzpicture}}
+\newcommand{\sub}[1]{{\fontsize{27}{32}\selectfont\bfseries\color{nured}\MakeUppercase{#1}\par}\vspace{2mm}}
+\newcommand{\done}{{\color{okgreen}\faCheckSquare}}
+\setlist{leftmargin=1.2em, itemsep=3mm, topsep=2mm}
+\renewcommand{\labelitemi}{\color{nured}\raisebox{0.1ex}{\small$\blacksquare$}}
+
+\begin{document}
+\maketitle[width=40in, linewidth=0mm, innersep=9mm, titletotopverticalspace=0mm,
+  titletoblockverticalspace=10mm]
+
+\begin{columns}
+% ============================================================ LEFT: introduction & objectives
+\column{0.29}
+\block{1. Introduction \& Objectives}{
+  \sub{Problem}
+  \begin{tikzfigure}
+  \begin{tikzpicture}[scale=0.85, font=\fontsize{22}{26}\selectfont, every node/.style={align=center}]
+    \node (u) at (0,0) {{\icon{58}\faUser}\\[1mm] user};
+    \node (a) at (5.2,0) {{\icon{58}\faRobot}\\[1mm] AI agent};
+    \node (c) at (15.2,2.2) {{\icon[muted]{62}\faCloud}\\[0mm] large model API\\ {\color{muted}\faDollarSign{} every call}};
+    \node (l) at (15.2,-2.6) {{\icon[nured]{50}\faLaptop}\hspace{6mm}{\icon[nured]{50}\faMobile*}\\[0mm] small model on device\\ {\color{nured}offline, private, cheap}};
+    \draw[-{Stealth[length=8mm]}, line width=2.2mm, color=line] (u) -- (a);
+    \draw[-{Stealth[length=8mm]}, line width=2.2mm, color=muted] (a.east) -- (c.west);
+    \draw[-{Stealth[length=8mm]}, line width=2.2mm, color=nured] (a.east) -- (l.west);
+  \end{tikzpicture}
+  \end{tikzfigure}
+  Agents pay a large model for \emph{every} tool call, even short, repetitive ones.
+  \vspace{4mm}
+
+  \sub{Solution}
+  \term{Distillation}: a large \emph{teacher} (GPT-4o mini) answers requests; a 1.5B \emph{student}
+  learns from the answers and runs on-device.
+  \vspace{4mm}
+
+  \sub{Impact: who benefits}
+  \begin{tikzpicture}[every node/.style={align=center, text width=3.3in, font=\fontsize{22}{26}\selectfont}]
+    \node at (0,0) {{\icon[nured]{44}\faMobile*}\\[1mm] offline assistants};
+    \node at (9.3,0) {{\icon[nured]{44}\faHospital}\,{\icon[nured]{44}\faUniversity}\\[1mm] hospitals, banks: data stays in-house};
+    \node at (18.6,0) {{\icon[nured]{44}\faHeadset}\\[1mm] support teams: lower cost per call};
+  \end{tikzpicture}\par\vspace{3mm}
+  \textbf{Vision:} on-device tool calls: private, offline, near-free.
+  \vspace{4mm}
+
+  \sub{Objectives}
+  \begin{tikzpicture}
+  \node[draw=nured, line width=2.5mm, fill=white, inner sep=5mm, text width=0.9\linewidth, align=left]
+   {{\fontsize{26}{32}\selectfont\bfseries How many teacher-written examples does a 1.5B student need to call tools as well
+   as the teacher, and does it depend on the kind of call?}};
+  \end{tikzpicture}\par\vspace{3mm}
+  \begin{itemize}
+  \item Test the untested claim that \textbf{10k--100k} examples suffice (Belcak et al., 2025).
+  \item \textbf{Hypothesis:} \emph{simple} matched within 2 points by 1k--2.5k; \emph{parallel} never catches up.
+  \end{itemize}
+  \vspace{3mm}
+  \sub{The five kinds of call tested (BFCL)}
+  \begin{tikzpicture}[font=\fontsize{22}{26}\selectfont,
+     q/.style={anchor=west, text width=3.7in, align=left},
+     k/.style={anchor=west, font=\fontsize{23}{27}\selectfont\bfseries, text width=2.75in}]
+    \foreach \y/\c/\name/\req in {0/cSimple/Simple/{``Weather in Boston?''},
+        -1.15/cMultiple/Multiple/{``100 USD in euros?''},
+        -2.3/cParallel/Parallel/{``Boston + Paris weather?''},
+        -3.45/cParMult/Parallel multiple/{``Paris weather, 100 USD?''},
+        -4.6/cIrr/Irrelevance/{``Who wrote Hamlet?''}} {
+      \node[k, text=\c] at (0,\y) {\name};
+      \node[q] at (7.0,\y) {\req};
+      \draw[-{Stealth[length=6mm]}, line width=1.5mm, color=line] (16.6,\y) -- (17.5,\y);
+    }
+    \node[anchor=west] at (17.7,0) {\chip{cSimple}{weather}};
+    \node[anchor=west] at (17.7,-1.15) {\chip{cMultiple}{currency}};
+    \node[anchor=west] at (17.7,-2.3) {\chip{cParallel}{weather}\,\chip{cParallel}{weather}};
+    \node[anchor=west] at (17.7,-3.45) {\chip{cParMult}{weather}\,\chip{cParMult}{currency}};
+    \node[anchor=west] at (17.7,-4.6) {{\color{cIrr}\bfseries no call}};
+  \end{tikzpicture}}
+
+% ============================================================ MIDDLE: methods, progress, team
+\column{0.37}
+\block{2. Methods \& Pipeline}{
+  \begin{tikzfigure}
+  \begin{tikzpicture}[
+     st/.style={circle, draw=#1, line width=2mm, fill=white, minimum size=1.2in, font=\fontsize{52}{52}\selectfont, text=#1},
+     lab/.style={text width=2.5in, align=center, font=\fontsize{22}{27}\selectfont},
+     arr/.style={-{Stealth[length=10mm,width=10mm]}, line width=2.5mm, color=line}]
+    \node[st=ink] (d) at (0,0) {\faDatabase};
+    \node[st=ink] (s) at (7.0,0) {\faLayerGroup};
+    \node[st=nured] (t) at (14.0,0) {\faCloud};
+    \node[st=nured] (m) at (21.0,0) {\faMicrochip};
+    \node[st=ink] (e) at (28.0,0) {\faCheckDouble};
+    \foreach \a/\b in {d/s, s/t, t/m, m/e} \draw[arr] (\a) -- (\b);
+    \node[lab, below=4mm of d] {\textbf{1. Data:} 96,547 public requests};
+    \node[lab, below=4mm of s] {\textbf{2. Subsets:} 500 $\rightarrow$ 94k, same mix};
+    \node[lab, below=4mm of t] {\textbf{3. Teacher} gpt-4o-mini writes answers};
+    \node[lab, below=4mm of m] {\textbf{4. Student} Qwen2.5-1.5B + LoRA};
+    \node[lab, below=4mm of e] {\textbf{5. Score:} official BFCL, 1,240 tests};
+  \end{tikzpicture}
+  \end{tikzfigure}
+  \vspace{4mm}
+  {\fontsize{23}{28}\selectfont \term{LoRA}: train only small add-on weights (1.2\% of 1.54B) \textbullet{} 2 epochs
+  \textbullet{} 3 seeds up to 10k \textbullet{} 2,768 test near-copies removed from the pool\par}}
+
+\block{3. Progress \& Implementation}{
+  \sub{What's working (implemented end to end)}
+  \begin{minipage}[t]{0.5\linewidth}
+  \done{} Data pipeline + test-leak check\\[2mm]
+  \done{} \NLabels{} teacher labels\\[2mm]
+  \done{} LoRA training on Modal
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+  \done{} Official BFCL scoring\\[2mm]
+  \done{} \NStudentRuns{} students, 500 to 94k\\[2mm]
+  \done{} Upsampling test
+  \end{minipage}
+  \vspace{6mm}
+  \begin{center}
+  \stat{\NLabels}{requests labelled by the teacher}\hfill
+  \stat{\$4.71}{total teacher cost (OpenAI API)}\hfill
+  \stat{\NStudentRuns}{students trained and scored}\hfill
+  \stat{\$28}{total GPU cost (Modal)}
+  \end{center}
+  \vspace{4mm}
+  \sub{Screenshots (real run logs)}
+  \includegraphics[width=0.94\linewidth]{../results/screen_train.png}\par\vspace{4mm}
+  \includegraphics[width=0.49\linewidth]{../results/screen_label.png}\hfill
+  \includegraphics[width=0.49\linewidth]{../results/screen_eval.png}\par\vspace{2mm}
+}
+
+\block{4. Team Contributions}{
+  \begin{minipage}[c]{\linewidth}
+  {\fontsize{23}{28}\selectfont\textbf{Sachet Kanchugar} (individual project): \textbf{all work}: data pipeline,
+  teacher labelling, training, BFCL evaluation, analysis, poster, video.\par}\vspace{2mm}
+  {\fontsize{19}{23}\selectfont\color{muted}Thanks to Prof.\ Ryan Rad for the upsampling idea. \textbf{References:}
+  Belcak et al., \emph{SLMs are the Future of Agentic AI}, 2025 \textbullet{} Patil et al., \emph{BFCL}, ICML 2025
+  \textbullet{} Liu et al., \emph{APIGen}, 2024 \textbullet{} Zhang et al., \emph{xLAM}, 2024 \textbullet{} Hu et al., \emph{LoRA},
+  ICLR 2022 \textbullet{} Qwen Team, \emph{Qwen2.5}, 2024.\par}
+  \end{minipage}}
+
+% ============================================================ RIGHT: results, insights, future work
+\column{0.34}
+\block{5. Results: gap to the teacher}{
+  \begin{tikzfigure}
+  \includegraphics[width=0.99\linewidth]{../results/fig_heatmap.pdf}
+  \end{tikzfigure}
+  \capt{Student minus teacher accuracy, in points (0 = matches the teacher). Mean of 3 seeds (30k, 94k: 1 seed).}}
+
+\block{6. Key Insights}{
+  \begin{enumerate}[leftmargin=1.3em, itemsep=1mm, topsep=0mm, label={\color{nured}\bfseries\arabic*.}]
+  \item \textbf{Parallel multiple} reaches the teacher and \textbf{multiple} is within 2, but \textbf{parallel} is still
+        9 points behind at 94k. Training fixes the \emph{number} of calls; the remaining errors are wrong arguments.
+  \item \textbf{Simple} starts near the ceiling; training never beats the untrained model (\mbox{hypothesis} wrong).
+  \item \textbf{Irrelevance drops} because the teacher calls a tool on \TeacherIrrWrong\% of ``no tool fits'' requests.
+        A \textbf{hard mix} (no-fit share 2\%$\rightarrow$10\%) gives \textbf{+10 points}, beating 94k normal data.
+  \end{enumerate}
+  \vspace{1mm}
+  \begin{minipage}[t]{0.49\linewidth}\centering
+    \includegraphics[width=0.9\linewidth]{../results/fig_errors.pdf}\par
+    \capt{Insight 1: why parallel test calls fail}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}\centering
+    \includegraphics[width=0.9\linewidth]{../results/fig_upsample.pdf}\par
+    \capt{Insight 3: irrelevance, normal vs.\ hard mix}
+  \end{minipage}}
+
+\block{7. Future Work: Final-Week Plan}{
+  {\fontsize{22}{27}\selectfont
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}p{7.3in}p{1.9in}p{2.4in}@{}}
+  \toprule
+  \textbf{Task} & \textbf{Owner} & \textbf{Dates}\\ \midrule
+  Ceiling check: copied teacher mistakes? & Sachet & Dec 7--9\\
+  Paired bootstrap 95\% CIs & Sachet & Dec 9--10\\
+  Gallery Q\&A (ask + answer) & Sachet & Dec 7--14\\
+  Final report, checklist, code release & Sachet & Dec 10--14\\ \bottomrule
+  \end{tabular}\par}
+  \vspace{5mm}
+  \sub{Expected challenges $\rightarrow$ mitigation}
+  {\fontsize{22}{27}\selectfont
+  {\color{nured}\faDiceFive}\; Noisy irrelevance across seeds $\rightarrow$ paired CIs\\[2mm]
+  {\color{nured}\faClock}\; 30k, 94k have one seed $\rightarrow$ flag as single-seed\\[2mm]
+  {\color{nured}\faDollarSign}\; GPU credit nearly used (\$28/\$30) $\rightarrow$ analysis only, no new runs\par}}
+
+\end{columns}
+\end{document}

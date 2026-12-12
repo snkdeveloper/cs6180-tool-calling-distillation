@@ -1,0 +1,136 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Charter}\setsansfont{Helvetica Neue}\setmonofont{Menlo}[Scale=0.85]
+\usepackage[table]{xcolor}
+\usepackage{graphicx,booktabs,tabularx,array,float,caption,enumitem,microtype,titlesec}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\definecolor{accent}{HTML}{1F5FA8}\definecolor{muted}{HTML}{5F6368}
+\titleformat{\section}{\sffamily\large\bfseries\color{accent}}{\thesection}{0.6em}{}[{\color{accent}\titlerule}]
+\titleformat{\subsection}{\sffamily\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\captionsetup{font={small,sf},labelfont=bf,skip=4pt}
+\setlist{itemsep=1pt,topsep=2pt}\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\emergencystretch}{3em}
+\begin{document}
+{\sffamily\LARGE\bfseries\raggedright How Much Training Data Does a Small Language Model Need to Replace a Large Language Model at Tool Calling?\par}
+\vspace{3pt}{\sffamily\color{muted} CS6180 Final Project, M1 Proposal \textperiodcentered{} Sachet Kanchugar
+\textperiodcentered{} kanchugar.s@northeastern.edu \textperiodcentered{} Fall 2026 \textperiodcentered{} Individual project\par}\vspace{4pt}
+
+\section{Introduction \& Motivation}
+LLM agents act through \emph{function calls}: given a user request and a schema for each available tool, the model
+must emit a call that names the right tool with valid arguments (for example, \texttt{get\_weather(city="Boston",
+unit="celsius")}), or emit nothing when no tool applies. A wrong tool, a bad argument or a malformed reply
+cannot be executed, so the step fails. Most agents route every such call to a large, general-purpose model billed per token, although the calls are narrow
+and repetitive. Belcak et al.~\cite{belcak} argue that \emph{small language models} (SLMs, under about 10B parameters) are sufficient, better suited and cheaper for this work, and propose logging an
+agent's calls to the large model and fine-tuning an SLM on them. A position paper with no experiments, its
+one quantitative claim, that 10k--100k logged examples suffice, is a rule of thumb never measured for function
+calling. Prior work~\cite{apigen,xlam} shows that SLMs trained on large function-calling corpora can
+match much larger models on the Berkeley Function Calling Leaderboard (BFCL)~\cite{bfcl}, but reports only end-point
+accuracy, not how accuracy grows with training data. In practice, the answer tells a team how many logged calls to collect before a small model can take over,
+and which kinds of call to move first: for on-device assistants that must work offline and keep data private,
+for hospitals and banks whose requests cannot leave their own servers, and for high-volume support agents where
+per-call cost and latency add up.
+
+\section{Research Question \& Hypothesis}
+The large model is the \emph{teacher}, whose answers become the training examples for the small \emph{student}
+(\emph{distillation}).
+
+\textbf{Research question.} \emph{How many teacher-written examples does a 1.5-billion-parameter student need before it
+makes function calls as accurately as the teacher, and does that number depend on the kind of call?}
+
+\textbf{Kinds of call.} BFCL groups its test requests into five kinds
+(Table~\ref{tab:structures}; examples are mine).
+
+\begin{table}[H]\centering\footnotesize
+\caption{The five kinds of function call tested; the model must use only the tools needed.}\label{tab:structures}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{7.7cm}@{}}\toprule
+Kind & What the model must work out & Tools given & Request $\rightarrow$ correct reply\\\midrule
+Simple & The inputs for the one tool & weather & ``Weather in Boston?'' $\rightarrow$ \texttt{weather("Boston")}\\
+Multiple & Which tool fits (currency), then its inputs & weather, stocks, currency & ``100 USD in euros?'' $\rightarrow$ \texttt{currency(100, "USD", "EUR")}\\
+Parallel & Several calls to one tool & weather & ``Weather in Boston and Paris?'' $\rightarrow$ \texttt{weather("Boston")}, \texttt{weather("Paris")}\\
+Parallel multiple & Calls to different tools & weather, currency & ``Paris weather and 100 USD in euros'' $\rightarrow$ \texttt{weather("Paris")}, \texttt{currency(100, "USD", "EUR")}\\
+Irrelevance & No tool fits, so make no call & weather & ``Who wrote Hamlet?'' $\rightarrow$ no call\\
+\bottomrule\end{tabularx}\end{table}
+
+\textbf{Hypothesis.} I expect the student to match the teacher (within 2 percentage points of accuracy) on
+\emph{simple} calls, and to reply in the correct format, after far fewer than 10,000 examples, likely 1,000--2,500,
+because these mainly require learning one fixed reply format, which Belcak et al.\ argue is cheap to teach. On the two
+\emph{parallel} kinds, which require splitting one request into several correct calls, I expect the student to stay
+below the teacher at every training size tested. If so, the paper's number overstates the data needed for simple calls
+and understates the difficulty of complex ones.
+
+\section{Scope of the Project}
+\textbf{Will explore.} One experiment that changes a single factor: the number of training examples the student gets
+(0, 500, 1,000, 2,500, 5,000, 10,000, 30,000 and 100,000). Each larger set contains the smaller ones and the same share of every call type. The student model, LoRA hyperparameters, prompt template and test set are held fixed. Each size is trained with
+three random seeds, and 30k and 100k once, for compute (20 runs); results are mean $\pm$ s.d.\ across seeds, with paired
+bootstrap intervals against the teacher. Baselines: the teacher, the untrained student, and the student given 3
+in-prompt examples instead of training, which tests whether any data is needed at all. Accuracy is
+reported per call kind, and every failure is labeled as wrong format, wrong tool, wrong or missing argument, or wrong
+number of calls, to show \emph{where} the student falls short as data grows. Cost and latency per correct call are
+compared for teacher and student.
+
+\noindent\begin{minipage}[t]{0.50\linewidth}\vspace{0pt}
+\textbf{Teacher errors.} The teacher is not perfect, and its mistakes become training labels. Teacher replies are kept
+only if they pass a schema check (the tool exists, required arguments are present, types match), and the number
+discarded at each size is reported. The teacher's own BFCL score is the ceiling.
+
+\textbf{Will not address.} Switching between small and large models per request, multi-step conversations or full
+agents, actually running the tools, students above 3 billion parameters, more than 100k examples, and the model's
+internal workings.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=3.7cm,xmin=0,xmax=7,xtick={0,...,7},xticklabels={0,.5k,1k,2.5k,5k,10k,30k,100k},
+  ymin=0.1,ymax=0.95,ytick=\empty,xlabel={training examples},ylabel={accuracy},
+  tick label style={font=\scriptsize},label style={font=\scriptsize},axis lines=left,
+  xlabel style={yshift=3pt},ylabel style={yshift=-4pt},
+  legend style={font=\tiny,draw=none,at={(0.5,1.04)},anchor=south,legend columns=2,
+  /tikz/every even column/.append style={column sep=6pt}},legend cell align=left]
+\fill[accent!15] (axis cs:0,0.88) rectangle (axis cs:7,0.90);
+\addplot[accent,dashed,thick] coordinates {(0,0.90)(7,0.90)};
+\addplot[accent,thick,mark=*,mark size=1.2pt] coordinates {(0,0.50)(1,0.78)(2,0.85)(3,0.885)(4,0.89)(5,0.893)(6,0.895)(7,0.896)};
+\addplot[muted,dashed,thick] coordinates {(0,0.80)(7,0.80)};
+\addplot[muted,thick,mark=square*,mark size=1.2pt] coordinates {(0,0.15)(1,0.30)(2,0.38)(3,0.47)(4,0.54)(5,0.59)(6,0.63)(7,0.66)};
+\legend{{teacher, simple (band: $-2$ pts)},{student, simple},{teacher, parallel},{student, parallel}}
+\draw[accent,densely dotted,thick] (axis cs:3,0.1) -- (axis cs:3,0.885);
+\node[font=\tiny,accent,anchor=east,align=right] at (axis cs:2.95,0.68) {simple matches\\teacher by 2.5k};
+\draw[muted,<->,>=stealth,thick] (axis cs:6.88,0.67) -- (axis cs:6.88,0.795);
+\node[font=\tiny,muted,anchor=east] at (axis cs:6.8,0.73) {gap at 100k};
+\end{axis}\end{tikzpicture}
+\captionof{figure}{Predicted results (sketch, not data): simple calls catch up by 2.5k; parallel calls trail even at 100k.}\label{fig:pred}
+\end{minipage}
+
+\section{Data \& Resources}
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Training requests:} \texttt{apigen-function-calling}~\cite{argilla}, 109,402 public requests with tool
+descriptions (\mbox{CC-BY-4.0}): xLAM-60k~\cite{apigen} plus 49,402 Synth-APIGen requests built with the same APIGen recipe.
+Rows with no tools or missing required information are dropped ($\approx$105k left), call types are sampled at fixed
+shares, and near-copies of BFCL test requests are removed. Only requests and tools are used; the teacher writes the answers.
+\item \textbf{Test set:} the five non-live categories of BFCL~\cite{bfcl} (Apache-2.0), scored with the official
+AST-based checker, which parses each reply without executing it and checks the tool name, the arguments, and their
+values and types.
+\item \textbf{Models:} student Qwen2.5-1.5B-Instruct~\cite{qwen2}, an open-weight model with a native tool-call
+template. Teacher \texttt{gpt-4o-mini} via OpenRouter (\$0.15 / \$0.60 per million input / output tokens); labeling
+100k requests costs roughly \$10--17.
+\item \textbf{Training and compute:} LoRA~\cite{lora} (frozen base model, trainable low-rank adapters) in bf16 on an
+NVIDIA A100 rented per second through Modal, a serverless GPU service, so every run uses the same GPU
+and precision (estimated $\sim$\$20 in total). The 100k run is checkpointed.
+\end{itemize}
+
+{\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{belcak} P.~Belcak et al.
+Small Language Models are the Future of Agentic AI. arXiv:2506.02153, 2025.
+\bibitem{bfcl} S.~G.~Patil et al. The Berkeley
+Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models. ICML, 2025.
+\bibitem{apigen} Z.~Liu et al. APIGen: Automated Pipeline for Generating Verifiable and Diverse
+Function-Calling Datasets. arXiv:2406.18518, 2024.
+\bibitem{xlam} J.~Zhang et al. xLAM: A Family of Large Action Models to Empower AI Agent Systems.
+arXiv:2409.03215, 2024.
+\bibitem{lora} E.~J.~Hu et al. LoRA: Low-Rank
+Adaptation of Large Language Models. ICLR, 2022.
+\bibitem{qwen2} A.~Yang et al. Qwen2 Technical Report. arXiv:2407.10671, 2024.
+\bibitem{argilla} Argilla. apigen-function-calling (dataset: xLAM-60k + Synth-APIGen-v0.1). Hugging Face, 2024.
+\end{thebibliography}}
+\end{document}

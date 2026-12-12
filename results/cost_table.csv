@@ -1,0 +1,11 @@
+item,value
+teacher labels: total requests labeled,96502.0
+teacher labels: total USD,4.71
+"teacher USD per 1k calls, normal API",0.088
+"teacher USD per 1k calls, mixed batch+normal",0.049
+"student BFCL eval wall seconds (median, incl. model load)",186.0
+"student USD per 1k calls (A100 at $2.10/h, incl. load)",0.088
+student seconds per call (incl. load),0.15
+"GPU USD, all logged train+eval",28.01
+train USD for 2.5k (median of seeds),0.31
+train USD for 94k,11.17

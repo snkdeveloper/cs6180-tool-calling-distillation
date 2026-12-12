@@ -1,0 +1,17 @@
+# Local analysis, data preparation and teacher labeling (Python 3.12; versions as used for the report)
+bfcl-eval==2026.3.23
+pandas==3.0.6
+numpy==1.26.4
+matplotlib==3.11.2
+pyarrow==19.0.1
+rapidfuzz==3.14.7
+huggingface_hub==2.5.0
+openai==3.62.2
+python-dotenv==1.2.4
+overrides==7.7.0
+pillow==13.0.0
+modal==1.7.0
+
+# GPU side (installed inside the Modal image by code/modal_app.py, not needed locally):
+#   bfcl-eval[oss-eval-vllm]==2026.3.23  transformers==4.51.3  peft==0.15.2  accelerate==1.6.0  pyarrow==19.0.1  soundfile
+# M2 video only (code/voice_inflect.py): praat-parselmouth

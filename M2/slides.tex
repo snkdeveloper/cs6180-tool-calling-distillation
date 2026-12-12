@@ -1,0 +1,161 @@
+% CS6180 M2 video slides (16:9). Build: xelatex slides.tex  (run ../code/plot_poster.py first)
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{Helvetica Neue}
+\setmonofont{Menlo}[Scale=0.85]
+\usepackage{booktabs,array,fontawesome5,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\input{../results/poster_numbers.tex}
+\definecolor{nured}{HTML}{C8102E}\definecolor{ink}{HTML}{1A1A1A}\definecolor{muted}{HTML}{5F6368}
+\setbeamercolor{frametitle}{fg=white,bg=nured}
+\setbeamercolor{title}{fg=white}\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{itemize item}{fg=nured}\setbeamercolor{structure}{fg=nured}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{nured}\small$\blacksquare$}
+\setbeamertemplate{footline}{\hfill{\color{muted}\scriptsize Sachet Kanchugar \textbar{} CS6180 M2 \quad\insertframenumber/\inserttotalframenumber}\hspace{4mm}\vspace{2mm}}
+\setbeamertemplate{frametitle}{\nointerlineskip\begin{beamercolorbox}[wd=\paperwidth,ht=10mm,dp=4mm,leftskip=6mm]{frametitle}
+  \usebeamerfont{frametitle}\bfseries\insertframetitle\end{beamercolorbox}}
+\newcommand{\term}[1]{\textbf{\color{nured}#1}}
+
+\begin{document}
+{\setbeamercolor{background canvas}{bg=nured}
+\begin{frame}[plain]
+  \vspace{12mm}
+  {\color{white}\fontsize{26}{32}\selectfont\bfseries How Much Training Data Does a Small Language Model Need
+  to Replace a Large Language Model at Tool Calling?\par}
+  \vspace{10mm}
+  {\color{white}\large Sachet Kanchugar \enspace\textbar\enspace Northeastern University \enspace\textbar\enspace
+  CS6180 Generative AI, Fall 2026\par}
+  \vspace{3mm}{\color{white}\normalsize Progress presentation (M2)\par}
+\end{frame}}
+
+\begin{frame}{Why it matters}
+  \begin{itemize}\setlength\itemsep{4mm}
+  \item AI \term{agents} act by calling \term{tools}, e.g.\ \texttt{weather("Boston")}.
+        Most agents pay a large model for every one of these calls.
+  \item The calls are narrow and repetitive, so a \term{small model} could take over.
+        Belcak et al.\ (2025) say this needs \textbf{10k--100k} logged examples, a number nobody has measured.
+  \item \textbf{Who benefits:} assistants that run offline on a phone or laptop; hospitals and banks
+        whose data cannot leave their servers; support agents making millions of calls.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Question and hypothesis}
+  \begin{center}\fcolorbox{nured}{white}{\parbox{0.78\linewidth}{\centering\large\bfseries
+  How many examples written by a large \emph{teacher} does a 1.5B \emph{student} need to call tools
+  as well as the teacher, and does it depend on the kind of call?}}\end{center}
+  \vspace{3mm}
+  \begin{columns}[T]
+  \column{0.5\linewidth}
+  \textbf{Five kinds of call (BFCL)}\\[1mm]
+  \small
+  \begin{tabular}{@{}>{\bfseries}l l@{}}
+  Simple & one tool, fill in its inputs\\ Multiple & pick the right tool\\
+  Parallel & several calls, same tool\\ Parallel multiple & several calls, different tools\\
+  Irrelevance & no tool fits: no call\\
+  \end{tabular}
+  \column{0.46\linewidth}
+  \textbf{Hypothesis}\\[1mm]
+  \emph{Simple} calls are matched within 2 points after 1k--2.5k examples.
+  \emph{Parallel} calls stay below the teacher at every size.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{How the experiment works}
+  \centering
+  \begin{tikzpicture}[node distance=5mm and 3mm,
+     box/.style={draw=ink, line width=0.5pt, rounded corners=1mm, inner sep=1.6mm, text width=20.5mm,
+                 align=center, font=\footnotesize, minimum height=17mm},
+     hot/.style={box, draw=nured, line width=1.2pt}, arr/.style={-{Stealth}, line width=1pt, color=muted}]
+  \node[box] (a) {\textbf{109,402} public requests $\rightarrow$ \textbf{96,547} usable};
+  \node[box, right=of a] (b) {Nested subsets 500 $\rightarrow$ 94k, same mix of call types};
+  \node[hot, right=of b] (c) {\textbf{Teacher} gpt-4o-mini writes every answer};
+  \node[hot, right=of c] (d) {\textbf{Student} Qwen2.5-1.5B + LoRA, Modal A100};
+  \node[box, right=of d] (e) {Official \textbf{BFCL} scorer, 1,240 test calls};
+  \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[arr] (\x) -- (\y);
+  \end{tikzpicture}
+  \vspace{6mm}
+  \begin{itemize}\small\setlength\itemsep{2mm}
+  \item \term{Distillation}: the large model's answers become the small model's training data.
+  \item \term{LoRA}: only small add-on weights are trained, so each run is cheap.
+  \item One thing changes: the number of examples. Baselines: the teacher, the untrained student,
+        and 3 worked examples in the prompt.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Progress so far}
+  \begin{columns}[T]
+  \column{0.42\linewidth}\footnotesize
+  \begin{itemize}\setlength\itemsep{1.2mm}
+  \item[\color{nured}\faCheckSquare] Data pool built and checked
+  \item[\color{nured}\faCheckSquare] Teacher scored on BFCL (the ceiling)
+  \item[\color{nured}\faCheckSquare] \NLabels{} requests labeled (\$0.045 per 1,000)
+  \item[\color{nured}\faCheckSquare] Students from 500 to 94k (3 seeds up to 10k)
+  \item[\color{nured}\faCheckSquare] Upsampling test at 2.5k and 5k (3 seeds)
+  \item[\color{nured}\faCheckSquare] \NStudentRuns{} students trained and scored
+  \end{itemize}
+  \column{0.55\linewidth}\centering
+  \resizebox{\linewidth}{!}{\setlength{\tabcolsep}{3pt}\input{../results/poster_table.tex}}\\[2mm]
+  {\tiny\color{muted}BFCL accuracy (\%), mean $\pm$ s.d. over 3 seeds; 94k: 1 seed}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{What the results show}
+  \centering
+  \includegraphics[width=0.66\linewidth]{../results/fig_curves.pdf}\\[1mm]
+  {\small Parallel multiple reaches the teacher; multiple gets within 2. Simple stays 3--5 short (hypothesis
+  not met). Parallel is still 9 below at 94k (hypothesis holds). Irrelevance gets \textbf{worse} with training.}
+\end{frame}
+
+\begin{frame}{Real test items, and why}
+  \begin{columns}[T]
+  \column{0.48\linewidth}\small
+  \fcolorbox{muted}{white}{\parbox{0.95\linewidth}{\textbf{Parallel} (\texttt{parallel\_34})\\
+  ``Christianity in \textbf{Egypt and Turkey}, 100--1500 A.D.''\\[1mm]
+  {\color{nured}\faTimes} Untrained: one call, \texttt{"Egypt \& Turkey"}\\
+  {\color{green!50!black}\faCheck} 2.5k student: two calls}}\\[3mm]
+  \fcolorbox{muted}{white}{\parbox{0.95\linewidth}{\textbf{Irrelevance} (\texttt{irrelevance\_172})\\
+  ``Who write Don Quixote?'' (only a music tool)\\[1mm]
+  {\color{green!50!black}\faCheck} Untrained: answers in text\\
+  {\color{nured}\faTimes} 2.5k student: calls the music tool}}
+  \column{0.5\linewidth}\centering
+  \includegraphics[width=\linewidth]{../results/fig_errors.pdf}\\[2mm]
+  {\small When no tool fits, the teacher's own labels still call a tool
+  \textbf{\color{nured}\TeacherIrrWrong\%} of the time.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{A fix: upsampling hard calls}
+  \begin{columns}[c]
+  \column{0.58\linewidth}\centering
+  \includegraphics[width=\linewidth]{../results/fig_upsample.pdf}
+  \column{0.38\linewidth}\small
+  \textbf{Instructor's suggestion.} Same training size, but ``no tool fits'' requests raised from
+  \textbf{2\%} to \textbf{10\%} of the data.
+  \begin{itemize}\setlength\itemsep{2mm}
+  \item Irrelevance \textbf{+10 points} at 2.5k and 5k
+  \item Beats even 94k examples of the normal mix
+  \item Parallel unchanged: its gap is not about too few parallel examples
+  \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Plan for the final week}
+  \begin{columns}[T]
+  \column{0.52\linewidth}
+  \textbf{Tasks} {\small\color{muted}(individual project: all by me)}
+  \begin{itemize}\small\setlength\itemsep{2mm}
+  \item \textbf{Ceiling check}: does the student copy the teacher's specific mistakes?
+  \item \textbf{Confidence intervals} (paired bootstrap) for every gap to the teacher
+  \item Final report and code release
+  \end{itemize}
+  \column{0.44\linewidth}
+  \textbf{Expected challenges}
+  \begin{itemize}\small\setlength\itemsep{2mm}
+  \item Seed-to-seed noise is large on irrelevance, so differences need confidence intervals
+  \item 30k and 94k have one seed each, so small changes there are within noise
+  \item GPU credit nearly used (about \$28 of \$30): no new training runs
+  \end{itemize}
+  \end{columns}
+\end{frame}
+\end{document}
